@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ClipboardList,
   MessageSquare,
   Search,
@@ -109,7 +110,37 @@ export function StaffWorkspace({ activeView }) {
     setReplyText('');
   };
 
+  const openSwimmerDetail = (swimmerId) => {
+    setDashboardParams({ tab: activeView, swimmer: swimmerId });
+  };
+
+  const closeSwimmerDetail = () => {
+    goBack(activeView === 'members' ? '/dashboard' : `/dashboard?tab=${activeView}`);
+  };
+
   if (activeView === 'members') {
+    if (selectedSwimmer) {
+      return (
+        <div className="space-y-4">
+          <button
+            type="button"
+            onClick={closeSwimmerDetail}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-semibold text-[#09090B] hover:bg-[#F4F4F5]"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>{isEn ? 'Back to Members' : 'Kembali ke Daftar Member'}</span>
+          </button>
+
+          <SwimmerDetailPanel
+            key={selectedSwimmer.id}
+            swimmer={selectedSwimmer}
+            mode="staff"
+            onClose={closeSwimmerDetail}
+          />
+        </div>
+      );
+    }
+
     return (
       <div className="space-y-5">
         {(lowOrExpiring.length > 0 || unassignedSwimmers.length > 0) && (
@@ -140,7 +171,7 @@ export function StaffWorkspace({ activeView }) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSelectedSwimmerId(s.id)}
+                    onClick={() => openSwimmerDetail(s.id)}
                     className="min-h-[40px] rounded-md bg-[#0F766E] px-3 text-xs font-semibold text-white hover:bg-[#115E59]"
                   >
                     Assign
@@ -160,7 +191,7 @@ export function StaffWorkspace({ activeView }) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSelectedSwimmerId(s.id)}
+                    onClick={() => openSwimmerDetail(s.id)}
                     className="min-h-[40px] rounded-md bg-[#121512] px-3 text-xs font-semibold text-white hover:bg-[#0F766E]"
                   >
                     Detail
@@ -328,15 +359,6 @@ export function StaffWorkspace({ activeView }) {
             </table>
           </div>
         </div>
-
-        {selectedSwimmer && (
-          <SwimmerDetailPanel
-            key={selectedSwimmer.id}
-            swimmer={selectedSwimmer}
-            mode="staff"
-            onClose={() => goBack(activeView === 'members' ? '/dashboard' : `/dashboard?tab=${activeView}`)}
-          />
-        )}
       </div>
     );
   }
