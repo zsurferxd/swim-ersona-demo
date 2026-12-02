@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { useSwimApp } from '../../context/SwimAppContext';
 import {
-  POOL_DAYS,
   POOL_SCHEDULE_SLOTS,
   POOL_ZONES,
   formatRupiah,
@@ -19,6 +18,7 @@ import {
   getSwimmerStatus,
 } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
+import ScheduleDayPicker from '../ScheduleDayPicker';
 import StatusBadge from '../StatusBadge';
 import SwimmerDetailPanel from '../SwimmerDetailPanel';
 
@@ -49,7 +49,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
   const [newName, setNewName] = useState('');
   const [newAge, setNewAge] = useState('7');
   const [newPkgId, setNewPkgId] = useState(initialPackageId || 'reguler');
-  const [newDay, setNewDay] = useState(POOL_DAYS[0]);
+  const [newDay, setNewDay] = useState('Selasa & Kamis');
   const [newTime, setNewTime] = useState(POOL_SCHEDULE_SLOTS[4]);
   const [newZone, setNewZone] = useState(POOL_ZONES[1]);
   const [newNotes, setNewNotes] = useState('');
@@ -106,6 +106,9 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
     if (!ageNum || ageNum < 1 || ageNum > 95) {
       errs.age = isEn ? 'Valid age 1-95.' : 'Usia antara 1-95 tahun.';
     }
+    if (!newDay.trim()) {
+      errs.day = isEn ? 'Select at least 1 day.' : 'Pilih minimal 1 hari latihan.';
+    }
     if (Object.keys(errs).length > 0) {
       setFormErrors(errs);
       return;
@@ -125,7 +128,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
       name: newName,
       age: ageNum,
       packageId: newPkgId,
-      scheduleDay: newDay,
+      scheduleDay: newDay.trim(),
       scheduleTime: newTime,
       poolZone: newZone,
       notes: newNotes,
@@ -284,22 +287,21 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
           </select>
         </div>
 
-        <div>
-          <label htmlFor="reg-day" className="block text-sm font-semibold text-[#09090B]">
-            {isEn ? 'Preferred Days' : 'Pilihan Hari'}
-          </label>
-          <select
+        <div className="sm:col-span-2">
+          <ScheduleDayPicker
             id="reg-day"
+            label={isEn ? 'Preferred Days' : 'Pilihan Hari'}
             value={newDay}
-            onChange={(e) => setNewDay(e.target.value)}
-            className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-[#09090B]"
-          >
-            {POOL_DAYS.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => {
+              setNewDay(val);
+              if (formErrors.day) {
+                setFormErrors((prev) => ({ ...prev, day: '' }));
+              }
+            }}
+            isEn={isEn}
+            hasError={Boolean(formErrors.day)}
+          />
+          {formErrors.day && <p className="mt-1 text-xs font-medium text-[#B91C1C]">{formErrors.day}</p>}
         </div>
 
         <div>
@@ -320,7 +322,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
           </select>
         </div>
 
-        <div className="sm:col-span-2">
+        <div>
           <label htmlFor="reg-zone" className="block text-sm font-semibold text-[#09090B]">
             {isEn ? 'Pool Area' : 'Area Kolam'}
           </label>

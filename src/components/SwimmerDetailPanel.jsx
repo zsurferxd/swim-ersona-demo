@@ -11,13 +11,13 @@ import {
 } from 'lucide-react';
 import { useSwimApp } from '../context/SwimAppContext';
 import {
-  POOL_DAYS,
   POOL_SCHEDULE_SLOTS,
   POOL_ZONES,
   formatRupiah,
   getDaysRemaining,
   getSwimmerStatus,
 } from '../data/swimSchoolData';
+import ScheduleDayPicker from './ScheduleDayPicker';
 import StatusBadge from './StatusBadge';
 
 export default function SwimmerDetailPanel({
@@ -42,6 +42,7 @@ export default function SwimmerDetailPanel({
   const [scheduleDay, setScheduleDay] = useState(swimmer.scheduleDay);
   const [scheduleTime, setScheduleTime] = useState(swimmer.scheduleTime);
   const [poolZone, setPoolZone] = useState(swimmer.poolZone);
+  const [scheduleError, setScheduleError] = useState('');
   const [scheduleSaved, setScheduleSaved] = useState(false);
 
   const [assignedCoachId, setAssignedCoachId] = useState(swimmer.coachId || '');
@@ -68,8 +69,19 @@ export default function SwimmerDetailPanel({
 
   const handleSaveSchedule = (e) => {
     e.preventDefault();
-    const ok = updateSwimmerSchedule(swimmer.id, { scheduleDay, scheduleTime, poolZone });
+    const trimmedDay = scheduleDay.trim();
+    if (!trimmedDay) {
+      setScheduleError(isEn ? 'Select at least 1 training day.' : 'Pilih minimal 1 hari latihan.');
+      return;
+    }
+    const ok = updateSwimmerSchedule(swimmer.id, {
+      scheduleDay: trimmedDay,
+      scheduleTime,
+      poolZone,
+    });
     if (ok) {
+      setScheduleDay(trimmedDay);
+      setScheduleError('');
       setScheduleSaved(true);
       setTimeout(() => setScheduleSaved(false), 2400);
     }
@@ -79,7 +91,7 @@ export default function SwimmerDetailPanel({
     e.preventDefault();
     assignCoachToSwimmer(swimmer.id, {
       coachId: assignedCoachId || null,
-      scheduleDay,
+      scheduleDay: scheduleDay.trim() || swimmer.scheduleDay,
       scheduleTime,
       poolZone,
     });
@@ -142,6 +154,11 @@ export default function SwimmerDetailPanel({
             {isEn ? swimmer.relationEn : swimmer.relationId} · {swimmer.age}{' '}
             {isEn ? 'yrs' : 'thn'} · {swimmer.guardianName}
           </p>
+          {mode === 'staff' && (
+            <p className="mt-1 font-mono text-xs font-medium text-[#0F766E]">
+              {swimmer.scheduleDay} · {swimmer.scheduleTime} · {swimmer.poolZone}
+            </p>
+          )}
         </div>
 
         {onClose && (
@@ -250,27 +267,26 @@ export default function SwimmerDetailPanel({
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-[#0F766E]" aria-hidden="true" strokeWidth={1.75} />
               <h3 className="font-display text-base font-semibold text-[#09090B]">
-                {isEn ? 'Edit Schedule (Admin)' : 'Atur Jadwal Latihan'}
+                {isEn ? 'Manage Training Schedule' : 'Atur Jadwal Latihan'}
               </h3>
             </div>
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="detail-day" className="block text-xs font-semibold text-[#09090B]">
-                  {isEn ? 'Days' : 'Hari'}
-                </label>
-                <select
+              <div className="sm:col-span-2">
+                <ScheduleDayPicker
                   id="detail-day"
+                  label={isEn ? 'Training Days' : 'Hari Latihan'}
                   value={scheduleDay}
-                  onChange={(e) => setScheduleDay(e.target.value)}
-                  className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-[#09090B]"
-                >
-                  {POOL_DAYS.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => {
+                    setScheduleDay(val);
+                    if (scheduleError) setScheduleError('');
+                  }}
+                  isEn={isEn}
+                  hasError={Boolean(scheduleError)}
+                />
+                {scheduleError && (
+                  <p className="mt-1 text-xs font-medium text-[#B91C1C]">{scheduleError}</p>
+                )}
               </div>
 
               <div>
@@ -291,7 +307,7 @@ export default function SwimmerDetailPanel({
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
+              <div>
                 <label htmlFor="detail-zone" className="block text-xs font-semibold text-[#09090B]">
                   {isEn ? 'Pool Zone' : 'Area Kolam'}
                 </label>
@@ -409,7 +425,7 @@ export default function SwimmerDetailPanel({
                     placeholder={isEn ? 'Session note...' : 'Catatan latihan...'}
                     value={attNotes}
                     onChange={(e) => setAttNotes(e.target.value)}
-                    className="min-h-[44px] flex-1 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-[#09090B]"
+                    className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-[#09090B]"
                   />
                   <button
                     type="submit"

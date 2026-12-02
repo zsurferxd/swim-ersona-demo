@@ -178,15 +178,81 @@ export const POOL_SCHEDULE_SLOTS = [
   '18:15 - 19:15',
 ];
 
-export const POOL_DAYS = [
-  'Selasa & Kamis',
-  'Rabu & Sabtu',
-  'Senin & Jumat',
-  'Sabtu Pagi',
-  'Minggu Pagi',
-  'Selasa, Kamis, Sabtu',
-  'Senin - Jumat',
+export const WEEKDAY_OPTIONS = [
+  { key: 'Senin', shortId: 'Sen', shortEn: 'Mon', labelEn: 'Monday' },
+  { key: 'Selasa', shortId: 'Sel', shortEn: 'Tue', labelEn: 'Tuesday' },
+  { key: 'Rabu', shortId: 'Rab', shortEn: 'Wed', labelEn: 'Wednesday' },
+  { key: 'Kamis', shortId: 'Kam', shortEn: 'Thu', labelEn: 'Thursday' },
+  { key: 'Jumat', shortId: 'Jum', shortEn: 'Fri', labelEn: 'Friday' },
+  { key: 'Sabtu', shortId: 'Sab', shortEn: 'Sat', labelEn: 'Saturday' },
+  { key: 'Minggu', shortId: 'Min', shortEn: 'Sun', labelEn: 'Sunday' },
 ];
+
+const DAY_ALIAS_LIST = WEEKDAY_OPTIONS.map((d, index) => ({
+  ...d,
+  index,
+  aliases: [
+    d.key.toLowerCase(),
+    d.shortId.toLowerCase(),
+    d.shortEn.toLowerCase(),
+    d.labelEn.toLowerCase(),
+  ],
+}));
+
+function resolveWeekdayIndex(token) {
+  const clean = (token || '').trim().toLowerCase();
+  const match = DAY_ALIAS_LIST.find((d) => d.aliases.includes(clean));
+  return match ? match.index : -1;
+}
+
+export function parseScheduleDays(scheduleStr) {
+  const raw = (scheduleStr || '').trim();
+  if (!raw) return [];
+  if (/\b(setiap hari|tiap hari|every\s*day|daily)\b/i.test(raw)) {
+    return WEEKDAY_OPTIONS.map((d) => d.key);
+  }
+
+  const selected = new Set();
+  const rangeRegex = /\b([a-z]+)\s*(?:-|–|s\/d|sd|to)\s*([a-z]+)\b/gi;
+  let rangeMatch;
+  while ((rangeMatch = rangeRegex.exec(raw)) !== null) {
+    const startIdx = resolveWeekdayIndex(rangeMatch[1]);
+    const endIdx = resolveWeekdayIndex(rangeMatch[2]);
+    if (startIdx !== -1 && endIdx !== -1) {
+      let i = startIdx;
+      while (true) {
+        selected.add(WEEKDAY_OPTIONS[i].key);
+        if (i === endIdx) break;
+        i = (i + 1) % WEEKDAY_OPTIONS.length;
+      }
+    }
+  }
+
+  for (const d of DAY_ALIAS_LIST) {
+    const pattern = new RegExp(`\\b(?:${d.aliases.join('|')})\\b`, 'i');
+    if (pattern.test(raw)) {
+      selected.add(d.key);
+    }
+  }
+
+  return WEEKDAY_OPTIONS.map((d) => d.key).filter((key) => selected.has(key));
+}
+
+export function formatScheduleDays(selectedKeys) {
+  const ordered = WEEKDAY_OPTIONS.map((d) => d.key).filter((k) => selectedKeys.includes(k));
+  if (ordered.length === 0) return '';
+  if (ordered.length === WEEKDAY_OPTIONS.length) return 'Setiap Hari';
+  if (ordered.length === 1) return ordered[0];
+  if (ordered.length === 2) return `${ordered[0]} & ${ordered[1]}`;
+
+  const indices = ordered.map((k) => WEEKDAY_OPTIONS.findIndex((d) => d.key === k));
+  const isContiguous = indices.every((idx, pos) => pos === 0 || idx === indices[pos - 1] + 1);
+  if (isContiguous && ordered.length >= 4) {
+    return `${ordered[0]} - ${ordered[ordered.length - 1]}`;
+  }
+
+  return ordered.join(', ');
+}
 
 export const POOL_ZONES = [
   'Kolam Hangat Anak 0.8m',
