@@ -8,6 +8,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useSwimApp } from '../../context/SwimAppContext';
+import { useAppHistory } from '../../hooks/useAppHistory';
 import { formatRupiah, getSwimmerStatus } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
 import { StaffWorkspace } from './StaffPortal';
@@ -25,7 +26,18 @@ export default function OwnerPortal({ onBackHome }) {
     updatePackagePrice,
   } = useSwimApp();
 
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const { searchParams, setDashboardParams } = useAppHistory();
+  const tabParam = searchParams.get('tab');
+  const activeTab = ['dashboard', 'members', 'coaches', 'attendance', 'chat'].includes(tabParam)
+    ? tabParam
+    : 'dashboard';
+
+  const handleSelectTab = (tabId) => {
+    setDashboardParams({
+      tab: tabId === 'dashboard' ? null : tabId,
+      swimmer: null,
+    });
+  };
 
   const [trxType, setTrxType] = useState('expense');
   const [trxCategory, setTrxCategory] = useState('Perawatan Kolam');
@@ -131,7 +143,7 @@ export default function OwnerPortal({ onBackHome }) {
     <PortalShell
       navItems={navItems}
       activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={handleSelectTab}
       pageTitle={titles[activeTab]}
       onBackHome={onBackHome}
     >

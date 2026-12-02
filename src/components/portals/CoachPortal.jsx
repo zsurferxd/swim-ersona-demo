@@ -8,6 +8,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useSwimApp } from '../../context/SwimAppContext';
+import { useAppHistory } from '../../hooks/useAppHistory';
 import { getSwimmerStatus } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
 import StatusBadge from '../StatusBadge';
@@ -23,16 +24,26 @@ export default function CoachPortal({ onBackHome }) {
     recordAttendance,
   } = useSwimApp();
 
+  const { searchParams, setDashboardParams, goBack } = useAppHistory();
+
   const [activeCoachId, setActiveCoachId] = useState(currentUser?.coachId || 'COACH-01');
-  const [activeTab, setActiveTab] = useState('roster');
+  const activeTab = searchParams.get('tab') === 'history' ? 'history' : 'roster';
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState('all');
 
   const activeCoach = coaches.find((c) => c.id === activeCoachId) || coaches[0];
   const assignedSwimmers = swimmers.filter((s) => s.coachId === activeCoachId);
 
-  const [selectedSwimmerId, setSelectedSwimmerId] = useState(assignedSwimmers[0]?.id || null);
-  const [mobileCheckinOpen, setMobileCheckinOpen] = useState(false);
+  const selectedSwimmerId = searchParams.get('swimmer') || assignedSwimmers[0]?.id || null;
+  const mobileCheckinOpen = searchParams.get('view') === 'checkin';
+
+  const handleSelectTab = (tabId) => {
+    setDashboardParams({
+      tab: tabId === 'roster' ? null : tabId,
+      view: null,
+      swimmer: null,
+    });
+  };
 
   const [absenStatus, setAbsenStatus] = useState('Hadir');
   const [absenDate, setAbsenDate] = useState('2026-12-01');
@@ -77,7 +88,9 @@ export default function CoachPortal({ onBackHome }) {
     }
 
     setAbsenNotes('');
-    setMobileCheckinOpen(false);
+    if (mobileCheckinOpen) {
+      goBack('/dashboard');
+    }
     setFeedback({
       ok: true,
       text: isEn
@@ -227,7 +240,7 @@ export default function CoachPortal({ onBackHome }) {
     <PortalShell
       navItems={navItems}
       activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={handleSelectTab}
       pageTitle={
         activeTab === 'roster'
           ? isEn
@@ -255,7 +268,7 @@ export default function CoachPortal({ onBackHome }) {
             value={activeCoachId}
             onChange={(e) => {
               setActiveCoachId(e.target.value);
-              setMobileCheckinOpen(false);
+              setDashboardParams({ tab: null, view: null, swimmer: null }, { replace: true });
             }}
             className="min-h-[44px] rounded-lg border border-zinc-300 bg-white px-3 text-sm font-semibold text-[#09090B]"
           >
@@ -349,10 +362,13 @@ export default function CoachPortal({ onBackHome }) {
                           <span className="text-xs text-[#0F766E] truncate">{swimmer.poolZone}</span>
                           <button
                             type="button"
-                            onClick={() => {
-                              setSelectedSwimmerId(swimmer.id);
-                              setMobileCheckinOpen(true);
-                            }}
+                            onClick={() =>
+                              setDashboardParams({
+                                tab: null,
+                                view: 'checkin',
+                                swimmer: swimmer.id,
+                              })
+                            }
                             className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[#0F766E] px-4 text-sm font-semibold text-white"
                           >
                             <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
@@ -368,7 +384,7 @@ export default function CoachPortal({ onBackHome }) {
               <div className="space-y-3">
                 <button
                   type="button"
-                  onClick={() => setMobileCheckinOpen(false)}
+                  onClick={() => goBack('/dashboard')}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-semibold text-[#09090B]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -440,7 +456,7 @@ export default function CoachPortal({ onBackHome }) {
                       <button
                         key={swimmer.id}
                         type="button"
-                        onClick={() => setSelectedSwimmerId(swimmer.id)}
+                        onClick={() => setDashboardParams({ tab: null, swimmer: swimmer.id })}
                         className={`flex w-full items-center justify-between gap-4 p-4 text-left transition-colors ${
                           isSelected ? 'bg-[#F0FDFA]' : 'hover:bg-[#F4F4F5]'
                         }`}

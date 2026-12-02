@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useSwimApp } from '../../context/SwimAppContext';
+import { useAppHistory } from '../../hooks/useAppHistory';
 import {
   POOL_SCHEDULE_SLOTS,
   POOL_ZONES,
@@ -39,10 +40,16 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
   const mySwimmers = swimmers.filter((s) => s.accountId === accountId);
   const myChats = chatMessages.filter((m) => m.accountId === accountId);
 
-  const [activeTab, setActiveTab] = useState('swimmers');
-  const [selectedSwimmerId, setSelectedSwimmerId] = useState(mySwimmers[0]?.id || null);
-  const [mobileSubView, setMobileSubView] = useState('list'); // 'list' | 'detail' | 'register'
-  const [desktopRightMode, setDesktopRightMode] = useState('detail'); // 'detail' | 'register'
+  const { searchParams, setDashboardParams, goBack } = useAppHistory();
+
+  const tabParam = searchParams.get('tab');
+  const activeTab =
+    tabParam === 'schedule' || tabParam === 'chat' ? tabParam : 'swimmers';
+  const viewParam = searchParams.get('view');
+  const mobileSubView =
+    viewParam === 'register' ? 'register' : viewParam === 'detail' ? 'detail' : 'list';
+  const desktopRightMode = viewParam === 'register' ? 'register' : 'detail';
+  const selectedSwimmerId = searchParams.get('swimmer') || mySwimmers[0]?.id || null;
 
   // Registration form
   const [newRelation, setNewRelation] = useState('Anak');
@@ -63,27 +70,34 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
   useEffect(() => {
     if (initialPackageId) {
       setNewPkgId(initialPackageId);
-      setMobileSubView('register');
-      setDesktopRightMode('register');
-      setActiveTab('swimmers');
+      setDashboardParams({ tab: null, view: 'register', swimmer: null }, { replace: true });
       onClearPendingPackage?.();
     }
-  }, [initialPackageId, onClearPendingPackage]);
+  }, [initialPackageId, onClearPendingPackage, setDashboardParams]);
 
   const selectedSwimmer =
     mySwimmers.find((s) => s.id === selectedSwimmerId) || mySwimmers[0] || null;
   const selectedNewPkg = packages.find((p) => p.id === newPkgId) || packages[0];
 
+  const handleSelectTab = (tabId) => {
+    setDashboardParams({
+      tab: tabId === 'swimmers' ? null : tabId,
+      view: null,
+      swimmer: null,
+    });
+  };
+
   const openRegisterFlow = () => {
     setFormErrors({});
-    setMobileSubView('register');
-    setDesktopRightMode('register');
+    setDashboardParams({ tab: null, view: 'register', swimmer: null });
   };
 
   const openSwimmerDetail = (swimmerId) => {
-    setSelectedSwimmerId(swimmerId);
-    setDesktopRightMode('detail');
-    setMobileSubView('detail');
+    setDashboardParams({ tab: null, view: 'detail', swimmer: swimmerId });
+  };
+
+  const handleBackToList = () => {
+    goBack('/dashboard');
   };
 
   const handleRequestScheduleChange = (swimmer) => {
@@ -93,7 +107,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
         ? `Hi Admin, I would like to change the swim schedule for ${swimmer.name} (currently ${swimmer.scheduleDay} ${swimmer.scheduleTime}).`
         : `Halo Admin, saya ingin ganti jadwal renang untuk ${swimmer.name} (saat ini ${swimmer.scheduleDay} ${swimmer.scheduleTime}).`
     );
-    setActiveTab('chat');
+    setDashboardParams({ tab: 'chat', view: null, swimmer: null });
   };
 
   const handleRegisterSubmit = (e) => {
@@ -137,9 +151,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
     setFormErrors({});
     setNewName('');
     setNewNotes('');
-    setSelectedSwimmerId(created.id);
-    setDesktopRightMode('detail');
-    setMobileSubView('detail');
+    setDashboardParams({ tab: null, view: 'detail', swimmer: created.id }, { replace: true });
     setRegSuccess(
       isEn
         ? `${created.name} added to your account.`
@@ -208,10 +220,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
         </h2>
         <button
           type="button"
-          onClick={() => {
-            setMobileSubView('list');
-            setDesktopRightMode('detail');
-          }}
+          onClick={handleBackToList}
           className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-300 px-3 text-sm font-medium text-[#09090B] hover:bg-[#F4F4F5]"
         >
           {isEn ? 'Cancel' : 'Batal'}
@@ -381,7 +390,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
     <PortalShell
       navItems={navItems}
       activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={handleSelectTab}
       pageTitle={pageTitle}
       onBackHome={onBackHome}
     >
@@ -469,7 +478,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
               <div className="space-y-3">
                 <button
                   type="button"
-                  onClick={() => setMobileSubView('list')}
+                  onClick={handleBackToList}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 text-sm font-semibold text-[#09090B]"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />

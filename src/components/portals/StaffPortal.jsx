@@ -8,6 +8,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useSwimApp } from '../../context/SwimAppContext';
+import { useAppHistory } from '../../hooks/useAppHistory';
 import { getSwimmerStatus } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
 import StatusBadge from '../StatusBadge';
@@ -27,9 +28,10 @@ export function StaffWorkspace({ activeView }) {
     sendChatMessage,
   } = useSwimApp();
 
+  const { searchParams, setDashboardParams, goBack } = useAppHistory();
   const [statusFilter, setStatusFilter] = useState('Aktif');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSwimmerId, setSelectedSwimmerId] = useState(null);
+  const selectedSwimmerId = searchParams.get('swimmer');
 
   const [quickSwimmerId, setQuickSwimmerId] = useState(swimmers[0]?.id || '');
   const [quickStatus, setQuickStatus] = useState('Hadir');
@@ -251,7 +253,7 @@ export function StaffWorkspace({ activeView }) {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setSelectedSwimmerId(swimmer.id)}
+                      onClick={() => setDashboardParams({ tab: activeView, swimmer: swimmer.id })}
                       className="min-h-[40px] rounded-lg bg-[#121512] px-3.5 text-xs font-semibold text-white"
                     >
                       {isEn ? 'Manage' : 'Atur'}
@@ -313,7 +315,7 @@ export function StaffWorkspace({ activeView }) {
                       <td className="py-3.5 text-right">
                         <button
                           type="button"
-                          onClick={() => setSelectedSwimmerId(swimmer.id)}
+                          onClick={() => setDashboardParams({ tab: activeView, swimmer: swimmer.id })}
                           className="inline-flex min-h-[40px] items-center rounded-lg border border-zinc-300 bg-white px-3 text-xs font-semibold text-[#09090B] hover:border-[#0F766E] hover:bg-[#F0FDFA]"
                         >
                           {isEn ? 'Manage' : 'Atur'}
@@ -332,7 +334,7 @@ export function StaffWorkspace({ activeView }) {
             key={selectedSwimmer.id}
             swimmer={selectedSwimmer}
             mode="staff"
-            onClose={() => setSelectedSwimmerId(null)}
+            onClose={() => goBack(activeView === 'members' ? '/dashboard' : `/dashboard?tab=${activeView}`)}
           />
         )}
       </div>
@@ -637,7 +639,18 @@ export function StaffWorkspace({ activeView }) {
 
 export default function StaffPortal({ onBackHome }) {
   const { isEn, swimmers, chatMessages } = useSwimApp();
-  const [activeTab, setActiveTab] = useState('members');
+  const { searchParams, setDashboardParams } = useAppHistory();
+  const tabParam = searchParams.get('tab');
+  const activeTab = ['members', 'coaches', 'attendance', 'chat'].includes(tabParam)
+    ? tabParam
+    : 'members';
+
+  const handleSelectTab = (tabId) => {
+    setDashboardParams({
+      tab: tabId === 'members' ? null : tabId,
+      swimmer: null,
+    });
+  };
 
   const unassignedCount = swimmers.filter((s) => !s.coachId).length;
 
@@ -681,7 +694,7 @@ export default function StaffPortal({ onBackHome }) {
     <PortalShell
       navItems={navItems}
       activeTab={activeTab}
-      onSelectTab={setActiveTab}
+      onSelectTab={handleSelectTab}
       pageTitle={titles[activeTab]}
       onBackHome={onBackHome}
     >

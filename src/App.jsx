@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SwimAppProvider, useSwimApp } from './context/SwimAppContext';
+import { useAppHistory } from './hooks/useAppHistory';
 import LandingPage from './components/LandingPage';
 import LoginPage from './components/LoginPage';
 import MemberPortal from './components/portals/MemberPortal';
@@ -9,75 +10,92 @@ import OwnerPortal from './components/portals/OwnerPortal';
 
 function SwimAppRouter() {
   const { currentUser, packages, quickLogin } = useSwimApp();
-  const [screen, setScreen] = useState(() => (currentUser ? 'portal' : 'landing'));
+  const { pathname, search, navigate } = useAppHistory();
   const [pendingPackageId, setPendingPackageId] = useState(null);
+
+  const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  const isLogin = pathname === '/login';
+
+  useEffect(() => {
+    if (isDashboard && !currentUser) {
+      navigate('/login', { replace: true });
+      return;
+    }
+    if (isLogin && currentUser) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isDashboard, isLogin, currentUser, navigate]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [screen, currentUser?.role]);
+  }, [pathname, search, currentUser?.role]);
 
   const handleOpenLogin = () => {
-    setScreen(currentUser ? 'portal' : 'login');
+    navigate(currentUser ? '/dashboard' : '/login');
   };
 
   const handleSelectPackage = (packageId) => {
     setPendingPackageId(packageId);
     if (currentUser?.role === 'member') {
-      setScreen('portal');
+      navigate('/dashboard');
       return;
     }
-    setScreen('login');
+    navigate('/login');
   };
 
   const handleQuickDemoRole = (role) => {
     quickLogin(role);
-    setScreen('portal');
+    navigate('/dashboard');
   };
 
   const handleLoginSuccess = () => {
-    setScreen('portal');
+    navigate('/dashboard', { replace: true });
   };
 
-  if (screen === 'landing') {
-    return (
-      <LandingPage
-        onOpenLogin={handleOpenLogin}
-        onSelectPackageForMember={handleSelectPackage}
-        onQuickDemoRole={handleQuickDemoRole}
-      />
-    );
-  }
+  const handleBackHome = () => {
+    navigate('/');
+  };
 
-  if (screen === 'login' || !currentUser) {
+  if (isLogin || (isDashboard && !currentUser)) {
     const pendingPkg = packages.find((p) => p.id === pendingPackageId);
     return (
       <LoginPage
-        onBackHome={() => setScreen('landing')}
+        onBackHome={handleBackHome}
         pendingPackageName={pendingPkg?.name || ''}
         onLoginSuccess={handleLoginSuccess}
       />
     );
   }
 
-  if (currentUser.role === 'member') {
-    return (
-      <MemberPortal
-        onBackHome={() => setScreen('landing')}
-        initialPackageId={pendingPackageId}
-        onClearPendingPackage={() => setPendingPackageId(null)}
-      />
-    );
+  if (isDashboard && currentUser) {
+    if (currentUser.role === 'member') {
+      return (
+        <MemberPortal
+          onBackHome={handleBackHome}
+          initialPackageId={pendingPackageId}
+          onClearPendingPackage={() => setPendingPackageId(null)}
+        />
+      );
+    }
+
+    if (currentUser.role === 'coach') {
+      return <CoachPortal onBackHome={handleBackHome} />;
+    }
+
+    if (currentUser.role === 'staf') {
+      return <StaffPortal onBackHome={handleBackHome} />;
+    }
+
+    return <OwnerPortal onBackHome={handleBackHome} />;
   }
 
-  if (currentUser.role === 'coach') {
-    return <CoachPortal onBackHome={() => setScreen('landing')} />;
-  }
-
-  if (currentUser.role === 'staf') {
-    return <StaffPortal onBackHome={() => setScreen('landing')} />;
-  }
-
-  return <OwnerPortal onBackHome={() => setScreen('landing')} />;
+  return (
+    <LandingPage
+      onOpenLogin={handleOpenLogin}
+      onSelectPackageForMember={handleSelectPackage}
+      onQuickDemoRole={handleQuickDemoRole}
+    />
+  );
 }
 
 export default function App() {

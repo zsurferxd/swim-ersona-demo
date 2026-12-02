@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, LogOut, RotateCcw } from 'lucide-react';
 import { useSwimApp } from '../context/SwimAppContext';
+import { useAppHistory } from '../hooks/useAppHistory';
 import { COPY } from '../locales/translations';
 import { DEMO_ACCOUNTS } from '../data/swimSchoolData';
 import SwimLogo from './SwimLogo';
@@ -23,6 +24,7 @@ export default function PortalShell({
     logout,
     resetDemoData,
   } = useSwimApp();
+  const { navigate } = useAppHistory();
 
   const c = COPY[language].portal;
 
@@ -137,7 +139,10 @@ export default function PortalShell({
               <select
                 id="quick-role-select"
                 value={currentUser?.role || 'member'}
-                onChange={(e) => quickLogin(e.target.value)}
+                onChange={(e) => {
+                  quickLogin(e.target.value);
+                  navigate('/dashboard', { replace: true });
+                }}
                 className="min-h-[44px] max-w-[140px] sm:max-w-none rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-semibold text-[#09090B] focus:border-[#0F766E] sm:px-3 sm:text-sm"
               >
                 {DEMO_ACCOUNTS.map((acc) => (
