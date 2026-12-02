@@ -1,0 +1,13 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies & Build
+node_modules
+dist
+.tmp-photos
+.taste-skill
+.impeccable/review
+.impeccable/questions
+.impeccable/mocks

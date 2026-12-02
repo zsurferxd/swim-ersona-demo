@@ -1,0 +1,61 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f143044637-960.jpg",
+   "files": [
+    "photo-f143044637-500.jpg",
+    "photo-f143044637-960.jpg"
+   ],
+   "id": "f143044637",
+   "alt": "Swimming Pool lanes and starting blocks",
+   "by": "KeepActive Australia from Melbourne, VIC, Australia",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Swimming_Pool_lanes_and_starting_blocks.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f143044638-960.jpg",
+   "files": [
+    "photo-f143044638-500.jpg",
+    "photo-f143044638-960.jpg"
+   ],
+   "id": "f143044638",
+   "alt": "Starting blocks in an olympic swimming pool with lanes",
+   "by": "KeepActive Australia from Melbourne, VIC, Australia",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Starting_blocks_in_an_olympic_swimming_pool_with_lanes.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f5387026-960.jpg",
+   "files": [
+    "photo-f5387026-500.jpg",
+    "photo-f5387026-960.jpg"
+   ],
+   "id": "f5387026",
+   "alt": "Swimming pool with lane ropes in place",
+   "by": "Xander from Yellowknife, NT, Canada",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Swimming_pool_with_lane_ropes_in_place.jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f104598481-960.jpg",
+   "files": [
+    "photo-f104598481-500.jpg",
+    "photo-f104598481-960.jpg"
+   ],
+   "id": "f104598481",
+   "alt": "Swimming equipment",
+   "by": "Douglaseru",
+   "licence": "CC BY-SA 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Swimming_equipment.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}

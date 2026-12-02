@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T16:59:00Z",
+  "title": "Design System: Ersona Swim School",
+  "extensions": {
+    "colorMeta": {
+      "pool-teal": {
+        "role": "primary",
+        "displayName": "Deep Pool Teal",
+        "canonical": "#0F766E",
+        "tonalRamp": ["#042F2E", "#134E4A", "#115E59", "#0F766E", "#0D9488", "#14B8A6", "#2DD4BF", "#F0FDFA"]
+      },
+      "obsidian-primary": {
+        "role": "neutral",
+        "displayName": "Obsidian Primary",
+        "canonical": "#121512",
+        "tonalRamp": ["#09090B", "#121512", "#181C18", "#27272A", "#52525B", "#A1A1AA", "#E4E4E7", "#FFFFFF"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Bricolage Grotesque", "purpose": "Public hero and section headlines." },
+      "body": { "displayName": "Onest", "purpose": "Readable UI copy, forms, and portal navigation." },
+      "mono": { "displayName": "JetBrains Mono", "purpose": "Tabular tuition amounts, session counts, and IDs." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "panelEnter", "value": "240ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Subtle reveal when opening swimmer detail or registration panels." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action across landing hero, login submit, and portal attendance saves.",
+      "html": "<button class=\"ds-btn-primary\">Masuk Demo Portal</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: 8px; background: #0F766E; color: #FFFFFF; font-family: 'Onest', sans-serif; font-weight: 600; font-size: 16px; border: none; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: #115E59; } .ds-btn-primary:focus-visible { outline: 2px solid #0F766E; outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "description": "Paired icon and text state indicator for swimmer membership health.",
+      "html": "<span class=\"ds-badge-active\">Aktif</span>",
+      "css": ".ds-badge-active { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; border: 1px solid #A7F3D0; background: #ECFDF5; color: #047857; font-size: 12px; font-weight: 600; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Architectural Poolside Ledger",
+    "overview": "Ersona Swim School pairs Ersona's single-light editorial studio canvas with a focused pool-teal operational palette, serving both public swim class discovery and dense four-role daily operations.",
+    "keyCharacteristics": [
+      "Single unified light surface alternating crisp white cards, #F4F4F5 soft structural bands, and #121512 obsidian contrast panels.",
+      "High-contrast pool teal (#0F766E) reserved strictly for primary actions, active selections, and key facts.",
+      "Self-hosted variable fonts pairing Bricolage Grotesque headings with Onest interface prose and JetBrains Mono tabular numbers."
+    ],
+    "rules": [
+      { "name": "The Single Light Ground Rule", "body": "Never introduce a dark mode toggle or low-contrast #71717A labels on #F4F4F5 surfaces; secondary prose on #F4F4F5 stays #52525B.", "section": "colors" }
+    ],
+    "dos": [
+      "Do pair every semantic status (Aktif, Hampir Habis, Expired) with both text and an icon rather than color alone.",
+      "Do keep 44px minimum height on every interactive button, tab, select, and footer link.",
+      "Do keep tabular figures (tabular-nums) on all prices, meeting counters, and dates."
+    ],
+    "donts": [
+      "Don't place kickers or eyebrow pills above headings.",
+      "Don't use em dashes (—) or decorative emojis inside headings, buttons, or prose.",
+      "Don't add dark mode toggles or fabricated testimonials/statistics."
+    ]
+  }
+}
