@@ -187,12 +187,12 @@ export function SwimAppProvider({ children }) {
 
   const recordAttendance = (
     swimmerId,
-    { date, time, status, coachId, recordedBy, notes, sessionNumber, skipQuotaDeduction }
+    { date, time, coachId, recordedBy, notes, sessionNumber, skipQuotaDeduction }
   ) => {
     const target = state.swimmers.find((s) => s.id === swimmerId);
     if (!target) return { ok: false, reason: 'not_found' };
 
-    const consumesQuota = !skipQuotaDeduction && (status === 'Hadir' || status === 'Alpa');
+    const consumesQuota = !skipQuotaDeduction;
     if (consumesQuota && target.remainingMeetings <= 0) {
       return { ok: false, reason: 'no_quota' };
     }
@@ -203,7 +203,7 @@ export function SwimAppProvider({ children }) {
       sessionNumber: sessionNumber || null,
       date: date || '2026-12-01',
       time: time || target.scheduleTime,
-      status: status || 'Hadir',
+      status: 'Hadir',
       coachId: coachId || target.coachId || 'COACH-01',
       recordedBy: recordedBy || 'Coach',
       notes: (notes || '').trim() || 'Sesi latihan selesai dilaksanakan',

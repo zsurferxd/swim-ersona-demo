@@ -45,7 +45,6 @@ export default function CoachPortal({ onBackHome }) {
     });
   };
 
-  const [absenStatus, setAbsenStatus] = useState('Hadir');
   const [absenDate, setAbsenDate] = useState('2026-12-01');
   const [absenNotes, setAbsenNotes] = useState('');
   const [feedback, setFeedback] = useState(null);
@@ -71,7 +70,6 @@ export default function CoachPortal({ onBackHome }) {
     const res = recordAttendance(swimmer.id, {
       date: absenDate,
       time: swimmer.scheduleTime,
-      status: absenStatus,
       coachId: activeCoachId,
       recordedBy: activeCoach.name,
       notes: absenNotes,
@@ -148,32 +146,11 @@ export default function CoachPortal({ onBackHome }) {
       </p>
 
       <div className="mt-5 space-y-4">
-        <div>
-          <p className="text-xs font-semibold text-[#09090B]">
-            {isEn ? 'Attendance Status' : 'Pilih Kehadiran'}
-          </p>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {[
-              { value: 'Hadir', label: isEn ? 'Present' : 'Hadir' },
-              { value: 'Izin', label: isEn ? 'Excused' : 'Izin' },
-              { value: 'Alpa', label: isEn ? 'Absent' : 'Alpa' },
-            ].map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setAbsenStatus(opt.value)}
-                aria-pressed={absenStatus === opt.value}
-                className={`min-h-[44px] rounded-lg border text-sm font-semibold transition-colors ${
-                  absenStatus === opt.value
-                    ? 'border-[#0F766E] bg-[#0F766E] text-white'
-                    : 'border-zinc-300 bg-white text-[#09090B] hover:bg-[#F4F4F5]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <p className="rounded-lg border border-[#0F766E]/25 bg-[#F0FDFA] px-3 py-2.5 text-xs font-medium text-[#115E59]">
+          {isEn
+            ? 'Absences are handled by rescheduling via admin. Check in here once the swimmer attends.'
+            : 'Jika murid berhalangan hadir, arahkan untuk ubah jadwal lewat admin. Catat absen hanya saat latihan berlangsung.'}
+        </p>
 
         <div>
           <label htmlFor="coach-att-date" className="block text-xs font-semibold text-[#09090B]">

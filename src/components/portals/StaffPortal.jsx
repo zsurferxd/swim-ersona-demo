@@ -17,6 +17,7 @@ import { useSwimApp } from '../../context/SwimAppContext';
 import { useAppHistory } from '../../hooks/useAppHistory';
 import { getSwimmerStatus } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
+import ScheduleOverviewPanel from '../ScheduleOverviewPanel';
 import StatusBadge from '../StatusBadge';
 import SwimmerDetailPanel from '../SwimmerDetailPanel';
 
@@ -41,10 +42,9 @@ export function StaffWorkspace({ activeView }) {
   const selectedSwimmerId = searchParams.get('swimmer');
 
   const coachParam = searchParams.get('coach');
-  const [coachLogFilter, setCoachLogFilter] = useState('all');
 
   const [quickSwimmerId, setQuickSwimmerId] = useState(swimmers[0]?.id || '');
-  const [quickStatus, setQuickStatus] = useState('Hadir');
+  const [quickDate, setQuickDate] = useState('2026-12-01');
   const [quickNotes, setQuickNotes] = useState('');
   const [quickNotice, setQuickNotice] = useState(null);
 
@@ -92,9 +92,8 @@ export function StaffWorkspace({ activeView }) {
     const sw = swimmers.find((s) => s.id === quickSwimmerId);
     if (!sw) return;
     const res = recordAttendance(sw.id, {
-      date: '2026-12-01',
+      date: quickDate,
       time: sw.scheduleTime,
-      status: quickStatus,
       coachId: sw.coachId || 'COACH-01',
       recordedBy: `${currentUser?.displayName || 'Admin'} · ${roleLabel}`,
       notes: quickNotes,
@@ -447,6 +446,10 @@ export function StaffWorkspace({ activeView }) {
     );
   }
 
+  if (activeView === 'schedule') {
+    return <ScheduleOverviewPanel onOpenSwimmer={openSwimmerDetail} />;
+  }
+
   if (activeView === 'coaches') {
     const selectedCoach =
       coaches.find((c) => c.id === coachParam) || coaches[0] || null;
@@ -458,12 +461,7 @@ export function StaffWorkspace({ activeView }) {
     const coachAllLogs = selectedCoach
       ? attendanceLogs.filter((l) => l.coachId === selectedCoach.id)
       : [];
-    const filteredCoachLogs = coachAllLogs.filter((l) =>
-      coachLogFilter === 'all' ? true : l.status === coachLogFilter
-    );
-
-    const presentCount = coachAllLogs.filter((l) => l.status === 'Hadir').length;
-    const otherCount = coachAllLogs.filter((l) => l.status !== 'Hadir').length;
+    const totalRemainingInRoster = coachRoster.reduce((sum, s) => sum + s.remainingMeetings, 0);
 
     const CoachDetailPanel = selectedCoach && (
       <div className="panel-enter space-y-5">
@@ -498,7 +496,7 @@ export function StaffWorkspace({ activeView }) {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-zinc-200 bg-[#F4F4F5] p-3.5">
               <p className="text-xs font-medium text-[#52525B]">
                 {isEn ? 'Assigned Swimmers' : 'Murid Dipegang'}
@@ -507,28 +505,20 @@ export function StaffWorkspace({ activeView }) {
                 {coachRoster.length}
               </p>
             </div>
-            <div className="rounded-xl border border-zinc-200 bg-[#F4F4F5] p-3.5">
-              <p className="text-xs font-medium text-[#52525B]">
-                {isEn ? 'Logged Sessions' : 'Total Aktivitas'}
+            <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-3.5">
+              <p className="text-xs font-medium text-[#047857]">
+                {isEn ? 'Logged Sessions' : 'Total Sesi Mengajar'}
               </p>
-              <p className="mt-1 font-mono text-2xl font-semibold text-[#09090B] tabular-nums">
+              <p className="mt-1 font-mono text-2xl font-semibold text-[#047857] tabular-nums">
                 {coachAllLogs.length}
               </p>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-[#ECFDF5] p-3.5">
-              <p className="text-xs font-medium text-[#047857]">
-                {isEn ? 'Present Logs' : 'Sesi Hadir'}
-              </p>
-              <p className="mt-1 font-mono text-2xl font-semibold text-[#047857] tabular-nums">
-                {presentCount}
-              </p>
-            </div>
-            <div className="rounded-xl border border-zinc-200 bg-white p-3.5">
+            <div className="rounded-xl border border-zinc-200 bg-[#F4F4F5] p-3.5">
               <p className="text-xs font-medium text-[#52525B]">
-                {isEn ? 'Excused / Absent' : 'Izin / Alpa'}
+                {isEn ? 'Remaining Roster Quota' : 'Sisa Kuota Murid'}
               </p>
               <p className="mt-1 font-mono text-2xl font-semibold text-[#09090B] tabular-nums">
-                {otherCount}
+                {totalRemainingInRoster}
               </p>
             </div>
           </div>
@@ -652,44 +642,25 @@ export function StaffWorkspace({ activeView }) {
 
         {/* COACH TEACHING ACTIVITY LOGS */}
         <section className="rounded-xl border border-zinc-200 bg-white p-5">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
               <h3 className="font-display text-lg font-semibold text-[#09090B]">
                 {isEn ? 'Coach Activity & Teaching Log' : 'Aktivitas & Riwayat Mengajar'}
               </h3>
             </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { key: 'all', label: isEn ? 'All' : 'Semua' },
-                { key: 'Hadir', label: isEn ? 'Present' : 'Hadir' },
-                { key: 'Izin', label: isEn ? 'Excused' : 'Izin' },
-                { key: 'Alpa', label: isEn ? 'Absent' : 'Alpa' },
-              ].map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setCoachLogFilter(opt.key)}
-                  className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold transition-colors ${
-                    coachLogFilter === opt.key
-                      ? 'bg-[#121512] text-white'
-                      : 'border border-zinc-200 bg-[#F4F4F5] text-[#09090B] hover:border-zinc-300'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
+            <span className="rounded-md bg-[#F4F4F5] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#09090B] tabular-nums">
+              {coachAllLogs.length}
+            </span>
           </div>
 
-          {filteredCoachLogs.length === 0 ? (
+          {coachAllLogs.length === 0 ? (
             <p className="mt-3 rounded-lg bg-[#F4F4F5] p-4 text-sm text-[#52525B]">
-              {isEn ? 'No activity logs match this filter.' : 'Belum ada aktivitas pada filter ini.'}
+              {isEn ? 'No teaching activity recorded yet.' : 'Belum ada aktivitas mengajar tercatat.'}
             </p>
           ) : (
             <div className="mt-3 divide-y divide-zinc-200">
-              {filteredCoachLogs.map((log) => {
+              {coachAllLogs.map((log) => {
                 const sw = swimmers.find((s) => s.id === log.swimmerId);
                 return (
                   <div key={log.id} className="py-3.5">
@@ -698,16 +669,8 @@ export function StaffWorkspace({ activeView }) {
                         <span className="font-mono text-xs font-semibold text-[#09090B] tabular-nums">
                           {log.date} · {log.time}
                         </span>
-                        <span
-                          className={`rounded px-2 py-0.5 text-xs font-semibold ${
-                            log.status === 'Hadir'
-                              ? 'bg-[#ECFDF5] text-[#047857]'
-                              : log.status === 'Izin'
-                              ? 'bg-[#FFFBEB] text-[#B45309]'
-                              : 'bg-[#FEF2F2] text-[#B91C1C]'
-                          }`}
-                        >
-                          {log.status}
+                        <span className="rounded bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#047857]">
+                          {isEn ? 'Attended' : 'Selesai'}
                         </span>
                         {log.sessionNumber && (
                           <span className="rounded bg-[#F4F4F5] px-2 py-0.5 font-mono text-xs font-semibold text-[#09090B]">
@@ -834,8 +797,13 @@ export function StaffWorkspace({ activeView }) {
           className="rounded-xl border border-zinc-200 bg-white p-5"
         >
           <h2 className="font-display text-lg font-semibold text-[#09090B]">
-            {isEn ? 'Mark Attendance' : 'Catat Absen Member'}
+            {isEn ? 'Check In Swimmer' : 'Catat Kehadiran Member'}
           </h2>
+          <p className="mt-1 text-xs text-[#52525B]">
+            {isEn
+              ? 'If a swimmer cannot attend, reschedule directly from their member profile instead.'
+              : 'Jika peserta tidak bisa hadir, cukup ubah jadwal di detail member.'}
+          </p>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
               <label htmlFor="staf-att-swimmer" className="block text-xs font-semibold text-[#09090B]">
@@ -855,19 +823,16 @@ export function StaffWorkspace({ activeView }) {
               </select>
             </div>
             <div>
-              <label htmlFor="staf-att-status" className="block text-xs font-semibold text-[#09090B]">
-                Status
+              <label htmlFor="staf-att-date" className="block text-xs font-semibold text-[#09090B]">
+                {isEn ? 'Session Date' : 'Tanggal Hadir'}
               </label>
-              <select
-                id="staf-att-status"
-                value={quickStatus}
-                onChange={(e) => setQuickStatus(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-[#09090B]"
-              >
-                <option value="Hadir">{isEn ? 'Present' : 'Hadir'}</option>
-                <option value="Izin">{isEn ? 'Excused' : 'Izin'}</option>
-                <option value="Alpa">{isEn ? 'Absent' : 'Alpa'}</option>
-              </select>
+              <input
+                id="staf-att-date"
+                type="date"
+                value={quickDate}
+                onChange={(e) => setQuickDate(e.target.value)}
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-zinc-300 bg-white px-3 font-mono text-sm text-[#09090B]"
+              />
             </div>
             <div>
               <label htmlFor="staf-att-note" className="block text-xs font-semibold text-[#09090B]">
@@ -918,16 +883,8 @@ export function StaffWorkspace({ activeView }) {
                     <span className="font-mono text-xs text-[#52525B] tabular-nums">
                       {log.date} · {log.time}
                     </span>
-                    <span
-                      className={`rounded px-2 py-0.5 text-xs font-semibold ${
-                        log.status === 'Hadir'
-                          ? 'bg-[#ECFDF5] text-[#047857]'
-                          : log.status === 'Izin'
-                          ? 'bg-[#FFFBEB] text-[#B45309]'
-                          : 'bg-[#FEF2F2] text-[#B91C1C]'
-                      }`}
-                    >
-                      {log.status}
+                    <span className="rounded bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#047857]">
+                      {isEn ? 'Attended' : 'Selesai'}
                     </span>
                     <span className="text-xs text-[#52525B]">{log.recordedBy}</span>
                   </div>
@@ -1041,7 +998,7 @@ export default function StaffPortal({ onBackHome }) {
   const { isEn, swimmers, chatMessages } = useSwimApp();
   const { searchParams, setDashboardParams } = useAppHistory();
   const tabParam = searchParams.get('tab');
-  const activeTab = ['members', 'coaches', 'attendance', 'chat'].includes(tabParam)
+  const activeTab = ['members', 'schedule', 'coaches', 'attendance', 'chat'].includes(tabParam)
     ? tabParam
     : 'members';
 
@@ -1050,6 +1007,8 @@ export default function StaffPortal({ onBackHome }) {
       tab: tabId === 'members' ? null : tabId,
       swimmer: null,
       coach: null,
+      range: null,
+      date: null,
     });
   };
 
@@ -1062,6 +1021,12 @@ export default function StaffPortal({ onBackHome }) {
       shortLabel: 'Member',
       icon: Users,
       badge: unassignedCount,
+    },
+    {
+      id: 'schedule',
+      label: isEn ? 'Schedule' : 'Jadwal',
+      shortLabel: isEn ? 'Schedule' : 'Jadwal',
+      icon: Calendar,
     },
     {
       id: 'coaches',
@@ -1086,6 +1051,7 @@ export default function StaffPortal({ onBackHome }) {
 
   const titles = {
     members: isEn ? 'Active Members' : 'Member Aktif',
+    schedule: isEn ? 'Active Schedule' : 'Jadwal Aktif',
     coaches: isEn ? 'Coach & Activity' : 'Coach & Aktivitas',
     attendance: isEn ? 'Attendance' : 'Absensi',
     chat: isEn ? 'Member Chats' : 'Chat Member',

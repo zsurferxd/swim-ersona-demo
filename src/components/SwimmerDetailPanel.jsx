@@ -38,19 +38,17 @@ function buildSessionSlots(swimmer, swimmerLogs) {
   const totalCards = Math.max(swimmer.totalMeetings, swimmer.remainingMeetings);
   const usedCount = Math.max(0, totalCards - swimmer.remainingMeetings);
 
-  const consumingLogs = swimmerLogs
-    .filter((l) => l.status === 'Hadir' || l.status === 'Alpa')
+  const sortedLogs = swimmerLogs
     .slice()
     .sort((a, b) => {
       if (a.date !== b.date) return a.date.localeCompare(b.date);
       return a.id.localeCompare(b.id);
     });
 
-  const excusedLogs = swimmerLogs.filter((l) => l.status === 'Izin');
   const slotMap = {};
   const unassignedLogs = [];
 
-  for (const log of consumingLogs) {
+  for (const log of sortedLogs) {
     const num = Number(log.sessionNumber);
     if (num >= 1 && num <= totalCards && !slotMap[num]) {
       slotMap[num] = log;
@@ -76,7 +74,6 @@ function buildSessionSlots(swimmer, swimmerLogs) {
   const slots = [];
   for (let num = 1; num <= totalCards; num += 1) {
     const log = slotMap[num] || null;
-    const izinLogs = excusedLogs.filter((l) => Number(l.sessionNumber) === num);
     let state = 'available';
     if (log) {
       state = 'logged';
@@ -87,15 +84,10 @@ function buildSessionSlots(swimmer, swimmerLogs) {
       number: num,
       state,
       log,
-      izinLogs,
     });
   }
 
-  const unlinkedIzinLogs = excusedLogs.filter(
-    (l) => !l.sessionNumber || Number(l.sessionNumber) < 1 || Number(l.sessionNumber) > totalCards
-  );
-
-  return { slots, usedCount, totalCards, unlinkedIzinLogs };
+  return { slots, usedCount, totalCards };
 }
 
 export default function SwimmerDetailPanel({
@@ -127,7 +119,6 @@ export default function SwimmerDetailPanel({
   const [assignSaved, setAssignSaved] = useState(false);
 
   const [selectedSessionNum, setSelectedSessionNum] = useState(null);
-  const [attStatus, setAttStatus] = useState('Hadir');
   const [attDate, setAttDate] = useState('2026-12-01');
   const [attNotes, setAttNotes] = useState('');
   const [attFeedback, setAttFeedback] = useState(null);
@@ -141,7 +132,7 @@ export default function SwimmerDetailPanel({
   const daysLeft = getDaysRemaining(swimmer.expiresAt);
   const swimmerLogs = attendanceLogs.filter((l) => l.swimmerId === swimmer.id);
 
-  const { slots, usedCount, totalCards, unlinkedIzinLogs } = useMemo(
+  const { slots, usedCount, totalCards } = useMemo(
     () => buildSessionSlots(swimmer, swimmerLogs),
     [swimmer, swimmerLogs]
   );
@@ -194,7 +185,6 @@ export default function SwimmerDetailPanel({
     const res = recordAttendance(swimmer.id, {
       date: attDate,
       time: swimmer.scheduleTime,
-      status: skipQuotaDeduction ? 'Hadir' : attStatus,
       coachId: swimmer.coachId || 'COACH-01',
       recordedBy: recorderLabel,
       notes: attNotes,
@@ -212,7 +202,7 @@ export default function SwimmerDetailPanel({
     setAttFeedback({
       ok: true,
       text: isEn
-        ? `Session #${sessionNumber} saved.`
+        ? `Session #${sessionNumber} checked in.`
         : `Absen pertemuan #${sessionNumber} tersimpan.`,
     });
     setTimeout(() => setAttFeedback(null), 2600);
@@ -377,16 +367,8 @@ export default function SwimmerDetailPanel({
                       <span className="font-mono text-xs font-semibold text-[#09090B] tabular-nums">
                         {log.date} · {log.time}
                       </span>
-                      <span
-                        className={`rounded px-2 py-0.5 text-xs font-semibold ${
-                          log.status === 'Hadir'
-                            ? 'bg-[#ECFDF5] text-[#047857]'
-                            : log.status === 'Izin'
-                            ? 'bg-[#FFFBEB] text-[#B45309]'
-                            : 'bg-[#FEF2F2] text-[#B91C1C]'
-                        }`}
-                      >
-                        {log.status}
+                      <span className="rounded bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#047857]">
+                        {isEn ? 'Attended' : 'Selesai'}
                       </span>
                       <span className="text-xs text-[#52525B]">{log.recordedBy}</span>
                     </div>
@@ -408,15 +390,15 @@ export default function SwimmerDetailPanel({
                 </h3>
                 <p className="mt-0.5 text-xs text-[#52525B]">
                   {isEn
-                    ? 'Tap any session card to view check-in history or record attendance.'
-                    : 'Klik salah satu kartu pertemuan untuk melihat riwayat atau mencatat absen.'}
+                    ? 'Tap a card to view check-in history or record attendance. Reschedule below if unable to attend.'
+                    : 'Klik kartu untuk lihat riwayat atau catat kehadiran. Jika berhalangan, cukup ubah jadwal di bawah.'}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-semibold tabular-nums">
-                <span className="rounded-md bg-white px-2.5 py-1 text-[#09090B] border border-zinc-200">
+                <span className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[#09090B]">
                   {usedCount} {isEn ? 'used' : 'terpakai'}
                 </span>
-                <span className="rounded-md bg-[#F0FDFA] px-2.5 py-1 text-[#115E59] border border-[#0F766E]/25">
+                <span className="rounded-md border border-[#0F766E]/25 bg-[#F0FDFA] px-2.5 py-1 text-[#115E59]">
                   {swimmer.remainingMeetings} {isEn ? 'left' : 'tersisa'}
                 </span>
                 <span className="rounded-md bg-[#121512] px-2.5 py-1 text-white">
@@ -429,31 +411,19 @@ export default function SwimmerDetailPanel({
             <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
               {slots.map((slot) => {
                 const isSelected = selectedSessionNum === slot.number;
-                const logStatus = slot.log?.status;
-                const hasIzin = slot.izinLogs.length > 0;
 
                 let statusLabel = isEn ? 'Available' : 'Kosong';
                 let badgeClass = 'bg-[#F4F4F5] text-[#52525B]';
-                let cardStyle =
-                  'border-dashed border-zinc-300 bg-white hover:border-[#0F766E]';
+                let cardStyle = 'border-dashed border-zinc-300 bg-white hover:border-[#0F766E]';
 
                 if (slot.state === 'logged') {
-                  statusLabel = logStatus;
-                  if (logStatus === 'Hadir') {
-                    badgeClass = 'bg-[#ECFDF5] text-[#047857]';
-                    cardStyle = 'border-emerald-200 bg-white hover:border-[#0F766E]';
-                  } else {
-                    badgeClass = 'bg-[#FEF2F2] text-[#B91C1C]';
-                    cardStyle = 'border-red-200 bg-white hover:border-[#0F766E]';
-                  }
+                  statusLabel = isEn ? 'Attended' : 'Selesai';
+                  badgeClass = 'bg-[#ECFDF5] text-[#047857]';
+                  cardStyle = 'border-emerald-200 bg-white hover:border-[#0F766E]';
                 } else if (slot.state === 'legacy_used') {
-                  statusLabel = isEn ? 'Completed' : 'Terpakai';
+                  statusLabel = isEn ? 'Used' : 'Terpakai';
                   badgeClass = 'bg-zinc-200 text-[#09090B]';
                   cardStyle = 'border-zinc-300 bg-white hover:border-[#0F766E]';
-                } else if (hasIzin) {
-                  statusLabel = 'Izin';
-                  badgeClass = 'bg-[#FFFBEB] text-[#B45309]';
-                  cardStyle = 'border-amber-300 bg-white hover:border-[#0F766E]';
                 }
 
                 return (
@@ -486,8 +456,6 @@ export default function SwimmerDetailPanel({
                         ? isEn
                           ? 'Initial quota'
                           : 'Sesi awal'
-                        : hasIzin
-                        ? formatShortDate(slot.izinLogs[0].date, isEn)
                         : isEn
                         ? 'Tap to check in'
                         : 'Klik untuk absen'}
@@ -520,18 +488,12 @@ export default function SwimmerDetailPanel({
                       {isEn ? `Session #${selectedSlot.number}` : `Pertemuan #${selectedSlot.number}`}
                     </span>
                     {selectedSlot.log ? (
-                      <span
-                        className={`rounded px-2 py-0.5 text-xs font-semibold ${
-                          selectedSlot.log.status === 'Hadir'
-                            ? 'bg-[#ECFDF5] text-[#047857]'
-                            : 'bg-[#FEF2F2] text-[#B91C1C]'
-                        }`}
-                      >
-                        {selectedSlot.log.status}
+                      <span className="rounded bg-[#ECFDF5] px-2 py-0.5 text-xs font-semibold text-[#047857]">
+                        {isEn ? 'Attended' : 'Selesai'}
                       </span>
                     ) : selectedSlot.state === 'legacy_used' ? (
                       <span className="rounded bg-zinc-200 px-2 py-0.5 text-xs font-semibold text-[#09090B]">
-                        {isEn ? 'Completed' : 'Sudah Terpakai'}
+                        {isEn ? 'Used' : 'Sudah Terpakai'}
                       </span>
                     ) : (
                       <span className="rounded bg-[#F0FDFA] px-2 py-0.5 text-xs font-semibold text-[#115E59]">
@@ -551,57 +513,41 @@ export default function SwimmerDetailPanel({
                 </div>
 
                 {selectedSlot.log ? (
-                  <div className="mt-4 space-y-3">
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-lg bg-[#F4F4F5] p-3">
-                        <p className="text-xs font-medium text-[#52525B]">
-                          {isEn ? 'Attendance Date & Time' : 'Tanggal & Jam Hadir'}
-                        </p>
-                        <p className="mt-1 font-mono text-sm font-semibold text-[#09090B] tabular-nums">
-                          {selectedSlot.log.date}
-                        </p>
-                        <p className="font-mono text-xs text-[#52525B] tabular-nums">
-                          {selectedSlot.log.time}
-                        </p>
-                      </div>
-
-                      <div className="rounded-lg bg-[#F4F4F5] p-3">
-                        <p className="text-xs font-medium text-[#52525B]">
-                          {isEn ? 'Checked Out By' : 'Dicatat / Checkout Oleh'}
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-[#09090B]">
-                          {selectedSlot.log.recordedBy}
-                        </p>
-                        <p className="text-xs text-[#0F766E]">
-                          {coaches.find((c) => c.id === selectedSlot.log.coachId)?.name ||
-                            coach?.name ||
-                            (isEn ? 'No coach' : 'Tanpa coach')}
-                        </p>
-                      </div>
-
-                      <div className="rounded-lg bg-[#F4F4F5] p-3">
-                        <p className="text-xs font-medium text-[#52525B]">
-                          {isEn ? 'Session Notes' : 'Catatan Latihan'}
-                        </p>
-                        <p className="mt-1 text-sm text-[#09090B]">
-                          {selectedSlot.log.notes}
-                        </p>
-                      </div>
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg bg-[#F4F4F5] p-3">
+                      <p className="text-xs font-medium text-[#52525B]">
+                        {isEn ? 'Attendance Date & Time' : 'Tanggal & Jam Hadir'}
+                      </p>
+                      <p className="mt-1 font-mono text-sm font-semibold text-[#09090B] tabular-nums">
+                        {selectedSlot.log.date}
+                      </p>
+                      <p className="font-mono text-xs text-[#52525B] tabular-nums">
+                        {selectedSlot.log.time}
+                      </p>
                     </div>
 
-                    {selectedSlot.izinLogs.length > 0 && (
-                      <div className="rounded-lg border border-amber-200 bg-[#FFFBEB] p-3 text-xs">
-                        <p className="font-semibold text-[#B45309]">
-                          {isEn ? 'Previous Excused Record' : 'Riwayat Izin Sebelumnya'}
-                        </p>
-                        {selectedSlot.izinLogs.map((iz) => (
-                          <p key={iz.id} className="mt-1 text-[#09090B]">
-                            <span className="font-mono font-semibold">{iz.date}</span> ·{' '}
-                            {iz.recordedBy} · {iz.notes}
-                          </p>
-                        ))}
-                      </div>
-                    )}
+                    <div className="rounded-lg bg-[#F4F4F5] p-3">
+                      <p className="text-xs font-medium text-[#52525B]">
+                        {isEn ? 'Checked Out By' : 'Dicatat / Checkout Oleh'}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-[#09090B]">
+                        {selectedSlot.log.recordedBy}
+                      </p>
+                      <p className="text-xs text-[#0F766E]">
+                        {coaches.find((c) => c.id === selectedSlot.log.coachId)?.name ||
+                          coach?.name ||
+                          (isEn ? 'No coach' : 'Tanpa coach')}
+                      </p>
+                    </div>
+
+                    <div className="rounded-lg bg-[#F4F4F5] p-3">
+                      <p className="text-xs font-medium text-[#52525B]">
+                        {isEn ? 'Session Notes' : 'Catatan Latihan'}
+                      </p>
+                      <p className="mt-1 text-sm text-[#09090B]">
+                        {selectedSlot.log.notes}
+                      </p>
+                    </div>
                   </div>
                 ) : selectedSlot.state === 'legacy_used' ? (
                   <div className="mt-4 space-y-4">
@@ -639,7 +585,7 @@ export default function SwimmerDetailPanel({
                           htmlFor="backfill-note"
                           className="block text-xs font-semibold text-[#09090B]"
                         >
-                          {isEn ? 'Add Session Note (No Quota Change)' : 'Lengkapi Catatan Tanpa Potong Kuota'}
+                          {isEn ? 'Add Session Note' : 'Lengkapi Catatan Tanpa Potong Kuota'}
                         </label>
                         <div className="mt-1 flex gap-2">
                           <input
@@ -667,48 +613,13 @@ export default function SwimmerDetailPanel({
                     }
                     className="mt-4 space-y-4"
                   >
-                    {selectedSlot.izinLogs.length > 0 && (
-                      <div className="rounded-lg border border-amber-200 bg-[#FFFBEB] p-3 text-xs">
-                        <p className="font-semibold text-[#B45309]">
-                          {isEn ? 'Excused History on This Slot' : 'Catatan Izin Pada Sesi Ini'}
-                        </p>
-                        {selectedSlot.izinLogs.map((iz) => (
-                          <p key={iz.id} className="mt-1 text-[#09090B]">
-                            <span className="font-mono font-semibold">{iz.date}</span> ·{' '}
-                            {iz.recordedBy} · {iz.notes}
-                          </p>
-                        ))}
-                      </div>
-                    )}
+                    <p className="rounded-lg border border-[#0F766E]/20 bg-[#F0FDFA] px-3 py-2 text-xs font-medium text-[#115E59]">
+                      {isEn
+                        ? 'Unable to attend? Simply change the schedule below instead of marking absent.'
+                        : 'Peserta tidak bisa hadir? Cukup ubah jadwal di bagian pengaturan jadwal di bawah.'}
+                    </p>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div>
-                        <p className="text-xs font-semibold text-[#09090B]">
-                          {isEn ? 'Attendance Status' : 'Status Kehadiran'}
-                        </p>
-                        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-                          {[
-                            { value: 'Hadir', label: isEn ? 'Present' : 'Hadir' },
-                            { value: 'Izin', label: isEn ? 'Excused' : 'Izin' },
-                            { value: 'Alpa', label: isEn ? 'Absent' : 'Alpa' },
-                          ].map((opt) => (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              onClick={() => setAttStatus(opt.value)}
-                              aria-pressed={attStatus === opt.value}
-                              className={`min-h-[44px] rounded-lg border text-xs font-semibold transition-colors ${
-                                attStatus === opt.value
-                                  ? 'border-[#0F766E] bg-[#0F766E] text-white'
-                                  : 'border-zinc-300 bg-white text-[#09090B] hover:bg-[#F4F4F5]'
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
                       <div>
                         <label
                           htmlFor="card-att-date"
@@ -725,7 +636,7 @@ export default function SwimmerDetailPanel({
                         />
                       </div>
 
-                      <div>
+                      <div className="sm:col-span-2">
                         <label
                           htmlFor="card-att-note"
                           className="block text-xs font-semibold text-[#09090B]"
@@ -755,8 +666,8 @@ export default function SwimmerDetailPanel({
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         <span>
                           {isEn
-                            ? `Save Session #${selectedSlot.number}`
-                            : `Simpan Absen Pertemuan #${selectedSlot.number}`}
+                            ? `Check In Session #${selectedSlot.number}`
+                            : `Catat Hadir Pertemuan #${selectedSlot.number}`}
                         </span>
                       </button>
                     </div>
@@ -768,25 +679,9 @@ export default function SwimmerDetailPanel({
                 <FileText className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
                 <span>
                   {isEn
-                    ? 'Select any session card above to inspect who checked it in, date, notes, or record new attendance.'
-                    : 'Pilih kartu pertemuan di atas untuk melihat detail petugas absen, tanggal hadir, catatan, atau isi absen baru.'}
+                    ? 'Select any session card above to inspect who checked it in, date, notes, or check in a session.'
+                    : 'Pilih kartu pertemuan di atas untuk melihat petugas checkout, tanggal hadir, catatan, atau catat kehadiran baru.'}
                 </span>
-              </div>
-            )}
-
-            {unlinkedIzinLogs.length > 0 && (
-              <div className="mt-4 rounded-xl border border-amber-200 bg-[#FFFBEB] p-3.5 text-xs">
-                <p className="font-semibold text-[#B45309]">
-                  {isEn ? 'Other Excused Logs' : 'Riwayat Izin Lainnya'}
-                </p>
-                <div className="mt-1.5 space-y-1">
-                  {unlinkedIzinLogs.map((iz) => (
-                    <p key={iz.id} className="text-[#09090B]">
-                      <span className="font-mono font-semibold">{iz.date}</span> · {iz.recordedBy} ·{' '}
-                      {iz.notes}
-                    </p>
-                  ))}
-                </div>
               </div>
             )}
           </div>

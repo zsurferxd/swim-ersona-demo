@@ -213,8 +213,8 @@ export default function PortalShell({
         aria-label={isEn ? 'Mobile portal menu' : 'Menu portal seluler'}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white lg:hidden pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-flow-col auto-cols-fr gap-1 px-2 py-1.5">
-          {navItems.slice(0, 5).map((item) => {
+        <div className="grid grid-flow-col auto-cols-fr gap-0.5 px-1.5 py-1.5">
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
@@ -223,14 +223,14 @@ export default function PortalShell({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-xs font-medium transition-colors ${
+                className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-[11px] font-medium transition-colors ${
                   isActive ? 'bg-[#F0FDFA] font-semibold text-[#115E59]' : 'text-[#52525B]'
                 }`}
               >
                 {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden="true" strokeWidth={1.75} />}
                 <span className="truncate max-w-full">{item.shortLabel || item.label}</span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="absolute right-2 top-1 rounded-full bg-[#0F766E] px-1.5 font-mono text-xs font-semibold text-white">
+                  <span className="absolute right-1.5 top-1 rounded-full bg-[#0F766E] px-1.5 font-mono text-[10px] font-semibold text-white">
                     {item.badge}
                   </span>
                 )}

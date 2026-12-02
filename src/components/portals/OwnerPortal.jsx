@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   BarChart3,
+  Calendar,
   ClipboardList,
   MessageSquare,
   Plus,
@@ -28,7 +29,9 @@ export default function OwnerPortal({ onBackHome }) {
 
   const { searchParams, setDashboardParams } = useAppHistory();
   const tabParam = searchParams.get('tab');
-  const activeTab = ['dashboard', 'members', 'coaches', 'attendance', 'chat'].includes(tabParam)
+  const activeTab = ['dashboard', 'members', 'schedule', 'coaches', 'attendance', 'chat'].includes(
+    tabParam
+  )
     ? tabParam
     : 'dashboard';
 
@@ -37,6 +40,8 @@ export default function OwnerPortal({ onBackHome }) {
       tab: tabId === 'dashboard' ? null : tabId,
       swimmer: null,
       coach: null,
+      range: null,
+      date: null,
     });
   };
 
@@ -112,6 +117,12 @@ export default function OwnerPortal({ onBackHome }) {
       badge: attentionCount,
     },
     {
+      id: 'schedule',
+      label: isEn ? 'Schedule' : 'Jadwal',
+      shortLabel: isEn ? 'Schedule' : 'Jadwal',
+      icon: Calendar,
+    },
+    {
       id: 'coaches',
       label: 'Coach',
       shortLabel: 'Coach',
@@ -135,6 +146,7 @@ export default function OwnerPortal({ onBackHome }) {
   const titles = {
     dashboard: isEn ? 'Owner Dashboard' : 'Dashboard Owner',
     members: isEn ? 'Active Members' : 'Member Aktif',
+    schedule: isEn ? 'Active Schedule' : 'Jadwal Aktif',
     coaches: isEn ? 'Coach & Activity' : 'Coach & Aktivitas',
     attendance: isEn ? 'Attendance' : 'Absensi',
     chat: isEn ? 'Member Chats' : 'Chat Member',
