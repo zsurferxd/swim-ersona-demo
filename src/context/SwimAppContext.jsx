@@ -185,11 +185,14 @@ export function SwimAppProvider({ children }) {
     }));
   };
 
-  const recordAttendance = (swimmerId, { date, time, status, coachId, recordedBy, notes }) => {
+  const recordAttendance = (
+    swimmerId,
+    { date, time, status, coachId, recordedBy, notes, sessionNumber, skipQuotaDeduction }
+  ) => {
     const target = state.swimmers.find((s) => s.id === swimmerId);
     if (!target) return { ok: false, reason: 'not_found' };
 
-    const consumesQuota = status === 'Hadir' || status === 'Alpa';
+    const consumesQuota = !skipQuotaDeduction && (status === 'Hadir' || status === 'Alpa');
     if (consumesQuota && target.remainingMeetings <= 0) {
       return { ok: false, reason: 'no_quota' };
     }
@@ -197,6 +200,7 @@ export function SwimAppProvider({ children }) {
     const logEntry = {
       id: `ATT-${500 + state.attendanceLogs.length + 1}`,
       swimmerId,
+      sessionNumber: sessionNumber || null,
       date: date || '2026-12-01',
       time: time || target.scheduleTime,
       status: status || 'Hadir',

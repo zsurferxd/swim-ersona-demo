@@ -36,6 +36,7 @@ export default function OwnerPortal({ onBackHome }) {
     setDashboardParams({
       tab: tabId === 'dashboard' ? null : tabId,
       swimmer: null,
+      coach: null,
     });
   };
 
@@ -112,7 +113,7 @@ export default function OwnerPortal({ onBackHome }) {
     },
     {
       id: 'coaches',
-      label: 'Assign Coach',
+      label: 'Coach',
       shortLabel: 'Coach',
       icon: UserCheck,
     },
@@ -134,7 +135,7 @@ export default function OwnerPortal({ onBackHome }) {
   const titles = {
     dashboard: isEn ? 'Owner Dashboard' : 'Dashboard Owner',
     members: isEn ? 'Active Members' : 'Member Aktif',
-    coaches: 'Assign Coach',
+    coaches: isEn ? 'Coach & Activity' : 'Coach & Aktivitas',
     attendance: isEn ? 'Attendance' : 'Absensi',
     chat: isEn ? 'Member Chats' : 'Chat Member',
   };
