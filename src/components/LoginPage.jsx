@@ -6,7 +6,7 @@ import { DEMO_ACCOUNTS } from '../data/swimSchoolData';
 import SwimLogo from './SwimLogo';
 import ErsonaBadge from './ErsonaBadge';
 
-export default function LoginPage({ onBackHome, pendingPackageName, onLoginSuccess }) {
+export default function LoginPage({ onBackHome, onLoginSuccess }) {
   const { language, setLanguage, isEn, loginWithCredentials, quickLogin, resetDemoData } =
     useSwimApp();
   const c = COPY[language].login;
@@ -96,14 +96,6 @@ export default function LoginPage({ onBackHome, pendingPackageName, onLoginSucce
               {c.heading}
             </h1>
             <p className="mt-1 text-sm text-[#52525B]">{c.lead}</p>
-
-            {pendingPackageName && (
-              <div className="mt-4 rounded-lg border border-[#0F766E]/30 bg-[#F0FDFA] p-3 text-sm font-medium text-[#115E59]">
-                {isEn
-                  ? `Package selected: ${pendingPackageName}. Sign in as Member to register.`
-                  : `Paket dipilih: ${pendingPackageName}. Masuk sebagai Member untuk mendaftar.`}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
               <div>

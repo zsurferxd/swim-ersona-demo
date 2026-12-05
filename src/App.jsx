@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { SwimAppProvider, useSwimApp } from './context/SwimAppContext';
 import { useAppHistory } from './hooks/useAppHistory';
 import LandingPage from './components/LandingPage';
@@ -9,9 +9,8 @@ import StaffPortal from './components/portals/StaffPortal';
 import OwnerPortal from './components/portals/OwnerPortal';
 
 function SwimAppRouter() {
-  const { currentUser, packages, quickLogin } = useSwimApp();
+  const { currentUser, quickLogin } = useSwimApp();
   const { pathname, search, navigate } = useAppHistory();
-  const [pendingPackageId, setPendingPackageId] = useState(null);
 
   const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
   const isLogin = pathname === '/login';
@@ -34,15 +33,6 @@ function SwimAppRouter() {
     navigate(currentUser ? '/dashboard' : '/login');
   };
 
-  const handleSelectPackage = (packageId) => {
-    setPendingPackageId(packageId);
-    if (currentUser?.role === 'member') {
-      navigate('/dashboard');
-      return;
-    }
-    navigate('/login');
-  };
-
   const handleQuickDemoRole = (role) => {
     quickLogin(role);
     navigate('/dashboard');
@@ -57,11 +47,9 @@ function SwimAppRouter() {
   };
 
   if (isLogin || (isDashboard && !currentUser)) {
-    const pendingPkg = packages.find((p) => p.id === pendingPackageId);
     return (
       <LoginPage
         onBackHome={handleBackHome}
-        pendingPackageName={pendingPkg?.name || ''}
         onLoginSuccess={handleLoginSuccess}
       />
     );
@@ -69,13 +57,7 @@ function SwimAppRouter() {
 
   if (isDashboard && currentUser) {
     if (currentUser.role === 'member') {
-      return (
-        <MemberPortal
-          onBackHome={handleBackHome}
-          initialPackageId={pendingPackageId}
-          onClearPendingPackage={() => setPendingPackageId(null)}
-        />
-      );
+      return <MemberPortal onBackHome={handleBackHome} />;
     }
 
     if (currentUser.role === 'coach') {
@@ -92,7 +74,6 @@ function SwimAppRouter() {
   return (
     <LandingPage
       onOpenLogin={handleOpenLogin}
-      onSelectPackageForMember={handleSelectPackage}
       onQuickDemoRole={handleQuickDemoRole}
     />
   );

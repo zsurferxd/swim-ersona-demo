@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
@@ -24,7 +24,7 @@ import ScheduleDayPicker from '../ScheduleDayPicker';
 import StatusBadge from '../StatusBadge';
 import SwimmerDetailPanel from '../SwimmerDetailPanel';
 
-export default function MemberPortal({ onBackHome, initialPackageId, onClearPendingPackage }) {
+export default function MemberPortal({ onBackHome }) {
   const {
     currentUser,
     isEn,
@@ -56,7 +56,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
   const [newRelation, setNewRelation] = useState('Anak');
   const [newName, setNewName] = useState('');
   const [newAge, setNewAge] = useState('7');
-  const [newPkgId, setNewPkgId] = useState(initialPackageId || 'reguler');
+  const [newPkgId, setNewPkgId] = useState('reguler');
   const [newDay, setNewDay] = useState('Selasa & Kamis');
   const [newTime, setNewTime] = useState(POOL_SCHEDULE_SLOTS[4]);
   const [newZone, setNewZone] = useState(POOL_ZONES[1]);
@@ -67,14 +67,6 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
   // Chat state
   const [chatText, setChatText] = useState('');
   const [chatAbout, setChatAbout] = useState(mySwimmers[0]?.name || '');
-
-  useEffect(() => {
-    if (initialPackageId) {
-      setNewPkgId(initialPackageId);
-      setDashboardParams({ tab: null, view: 'register', swimmer: null }, { replace: true });
-      onClearPendingPackage?.();
-    }
-  }, [initialPackageId, onClearPendingPackage, setDashboardParams]);
 
   const selectedSwimmer =
     mySwimmers.find((s) => s.id === selectedSwimmerId) || mySwimmers[0] || null;

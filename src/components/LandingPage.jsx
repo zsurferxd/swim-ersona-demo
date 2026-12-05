@@ -36,12 +36,13 @@ const BENEFIT_ICONS = {
   'sesuai-kemampuan': Layers,
 };
 
-export default function LandingPage({ onOpenLogin, onSelectPackageForMember, onQuickDemoRole }) {
+export default function LandingPage({ onOpenLogin, onQuickDemoRole }) {
   const { language, setLanguage, isEn, packages } = useSwimApp();
   const c = COPY[language];
 
   const [activeFilter, setActiveFilter] = useState('all');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [contactPackageId, setContactPackageId] = useState('');
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -65,6 +66,13 @@ export default function LandingPage({ onOpenLogin, onSelectPackageForMember, onQ
     { href: '#jadwal', label: c.nav.schedule },
     { href: '#minat', label: isEn ? 'Request a Callback' : 'Minta Dihubungi' },
   ];
+
+  const handleChoosePackage = (packageId) => {
+    setContactPackageId(packageId);
+    const section = document.getElementById('minat');
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: 'instant', block: 'start' });
+  };
 
   return (
     <div id="top" className="min-h-[100dvh] bg-white text-[#52525B] flex flex-col overflow-x-clip">
@@ -365,7 +373,8 @@ export default function LandingPage({ onOpenLogin, onSelectPackageForMember, onQ
 
                   <button
                     type="button"
-                    onClick={() => onSelectPackageForMember(pkg.id)}
+                    onClick={() => handleChoosePackage(pkg.id)}
+                    aria-label={`${c.pricing.choosePkg}: ${pkg.name}`}
                     className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#121512] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0F766E]"
                   >
                     {c.pricing.choosePkg}
@@ -509,7 +518,7 @@ export default function LandingPage({ onOpenLogin, onSelectPackageForMember, onQ
             </div>
           </div>
         </section>
-        <ContactRequestForm />
+        <ContactRequestForm packageId={contactPackageId} onPackageChange={setContactPackageId} />
       </main>
 
       {/* DARK OBSIDIAN FOOTER */}

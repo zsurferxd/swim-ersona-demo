@@ -4,7 +4,7 @@ import { useSwimApp } from '../context/SwimAppContext';
 const fieldClass =
   'mt-2 w-full rounded-lg border border-zinc-400 bg-white px-3 py-2.5 text-base text-[#09090B] focus:border-[#0F766E] focus:outline-2 focus:outline-[#0F766E]';
 
-export default function ContactRequestForm() {
+export default function ContactRequestForm({ packageId, onPackageChange }) {
   const { isEn, packages, submitContactRequest } = useSwimApp();
   const [feedback, setFeedback] = useState(null);
 
@@ -23,7 +23,10 @@ export default function ContactRequestForm() {
     const form = event.currentTarget;
     const result = submitContactRequest(Object.fromEntries(new FormData(form)));
     setFeedback(result);
-    if (result === 'saved') form.reset();
+    if (result === 'saved') {
+      form.reset();
+      onPackageChange('');
+    }
     if (result === 'name' || result === 'phone') form.elements.namedItem(result).focus();
   };
 
@@ -31,6 +34,7 @@ export default function ContactRequestForm() {
     <section
       id="minat"
       aria-labelledby="contact-request-heading"
+      tabIndex={-1}
       className="scroll-mt-24 border-t border-zinc-200 bg-[#F4F4F5] py-12 sm:py-16"
     >
       <div className="mx-auto grid max-w-[1360px] gap-8 px-4 sm:px-8 lg:grid-cols-12 lg:gap-12">
@@ -86,7 +90,12 @@ export default function ContactRequestForm() {
           </label>
           <label className="sm:col-span-2">
             {isEn ? 'Program of interest (optional)' : 'Program yang diminati (opsional)'}
-            <select name="packageId" className={fieldClass}>
+            <select
+              name="packageId"
+              value={packageId}
+              onChange={(event) => onPackageChange(event.target.value)}
+              className={fieldClass}
+            >
               <option value="">{isEn ? 'Still deciding' : 'Belum menentukan'}</option>
               {packages.map((pkg) => <option key={pkg.id} value={pkg.id}>{pkg.name}</option>)}
             </select>
