@@ -10,8 +10,22 @@ import {
   DEMO_ACCOUNTS,
   addDaysToDate,
 } from '../data/swimSchoolData';
+import {
+  CONTACT_REQUESTS_KEY,
+  CONTACT_REQUEST_STATUSES,
+  normalizeWhatsAppNumber,
+  readContactRequests,
+} from '../data/contactRequests';
 
 const SwimAppContext = createContext(null);
+
+function loadContactRequests() {
+  try {
+    return readContactRequests();
+  } catch {
+    return [];
+  }
+}
 
 function createInitialState() {
   return {
@@ -49,6 +63,17 @@ function loadPersistedState() {
 
 export function SwimAppProvider({ children }) {
   const [state, setState] = useState(loadPersistedState);
+  const [contactRequests, setContactRequests] = useState(loadContactRequests);
+
+  useEffect(() => {
+    const syncContactRequests = (event) => {
+      if (event.key === CONTACT_REQUESTS_KEY || event.key === null) {
+        setContactRequests(loadContactRequests());
+      }
+    };
+    window.addEventListener('storage', syncContactRequests);
+    return () => window.removeEventListener('storage', syncContactRequests);
+  }, []);
 
   useEffect(() => {
     try {
@@ -328,6 +353,44 @@ export function SwimAppProvider({ children }) {
     return true;
   };
 
+  const saveContactRequests = (updateRequests) => {
+    try {
+      const updated = updateRequests(readContactRequests());
+      window.localStorage.setItem(CONTACT_REQUESTS_KEY, JSON.stringify(updated));
+      setContactRequests(updated);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const submitContactRequest = ({ name, phone, packageId, message }) => {
+    const whatsapp = normalizeWhatsAppNumber(phone);
+    if (!name.trim()) return 'name';
+    if (!whatsapp) return 'phone';
+
+    const contactRequest = {
+      id: crypto.getRandomValues(new Uint32Array(4)).join('-'),
+      name: name.trim().slice(0, 80),
+      whatsapp,
+      packageName: state.packages.find((pkg) => pkg.id === packageId)?.name || '',
+      message: message.trim().slice(0, 400),
+      status: 'new',
+      createdAt: new Date().toISOString(),
+    };
+
+    return saveContactRequests((requests) => [contactRequest, ...requests]) ? 'saved' : 'storage';
+  };
+
+  const updateContactRequestStatus = (requestId, status) => {
+    if (!['staf', 'owner'].includes(state.currentUser?.role)) return false;
+    if (!CONTACT_REQUEST_STATUSES.some((option) => option.id === status)) return false;
+
+    return saveContactRequests((requests) =>
+      requests.map((request) => (request.id === requestId ? { ...request, status } : request))
+    );
+  };
+
   const resetDemoData = () => {
     const currentRole = state.currentUser?.role || null;
     const fresh = createInitialState();
@@ -336,11 +399,13 @@ export function SwimAppProvider({ children }) {
     }
     fresh.language = state.language;
     setState(fresh);
+    saveContactRequests(() => []);
   };
 
   const value = useMemo(
     () => ({
       ...state,
+      contactRequests,
       isEn: state.language === 'en',
       setLanguage,
       loginWithCredentials,
@@ -355,9 +420,11 @@ export function SwimAppProvider({ children }) {
       sendChatMessage,
       addLedgerEntry,
       updatePackagePrice,
+      submitContactRequest,
+      updateContactRequestStatus,
       resetDemoData,
     }),
-    [state]
+    [state, contactRequests]
   );
 
   return <SwimAppContext.Provider value={value}>{children}</SwimAppContext.Provider>;

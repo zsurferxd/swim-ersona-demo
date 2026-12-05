@@ -23,6 +23,7 @@ import {
 } from '../data/swimSchoolData';
 import SwimLogo from './SwimLogo';
 import ErsonaBadge from './ErsonaBadge';
+import ContactRequestForm from './ContactRequestForm';
 
 const BENEFIT_ICONS = {
   dasar: Waves,
@@ -62,6 +63,7 @@ export default function LandingPage({ onOpenLogin, onSelectPackageForMember, onQ
     { href: '#harga', label: c.nav.pricing },
     { href: '#manfaat', label: c.nav.benefits },
     { href: '#jadwal', label: c.nav.schedule },
+    { href: '#minat', label: isEn ? 'Request a Callback' : 'Minta Dihubungi' },
   ];
 
   return (
@@ -507,6 +509,7 @@ export default function LandingPage({ onOpenLogin, onSelectPackageForMember, onQ
             </div>
           </div>
         </section>
+        <ContactRequestForm />
       </main>
 
       {/* DARK OBSIDIAN FOOTER */}

@@ -3,6 +3,7 @@ import {
   BarChart3,
   Calendar,
   ClipboardList,
+  Inbox,
   MessageSquare,
   Plus,
   UserCheck,
@@ -13,6 +14,7 @@ import { useAppHistory } from '../../hooks/useAppHistory';
 import { formatRupiah, getSwimmerStatus } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
 import { StaffWorkspace } from './StaffPortal';
+import ContactRequestsPanel from './ContactRequestsPanel';
 
 export default function OwnerPortal({ onBackHome }) {
   const {
@@ -23,13 +25,14 @@ export default function OwnerPortal({ onBackHome }) {
     attendanceLogs,
     ledger,
     chatMessages,
+    contactRequests,
     addLedgerEntry,
     updatePackagePrice,
   } = useSwimApp();
 
   const { searchParams, setDashboardParams } = useAppHistory();
   const tabParam = searchParams.get('tab');
-  const activeTab = ['dashboard', 'members', 'schedule', 'coaches', 'attendance', 'chat'].includes(
+  const activeTab = ['dashboard', 'members', 'schedule', 'coaches', 'attendance', 'chat', 'requests'].includes(
     tabParam
   )
     ? tabParam
@@ -141,6 +144,13 @@ export default function OwnerPortal({ onBackHome }) {
       icon: MessageSquare,
       badge: chatMessages.length,
     },
+    {
+      id: 'requests',
+      label: isEn ? 'Contact Requests' : 'Calon Member',
+      shortLabel: isEn ? 'Leads' : 'Minat',
+      icon: Inbox,
+      badge: contactRequests.filter((request) => request.status === 'new').length,
+    },
   ];
 
   const titles = {
@@ -150,6 +160,7 @@ export default function OwnerPortal({ onBackHome }) {
     coaches: isEn ? 'Coach & Activity' : 'Coach & Aktivitas',
     attendance: isEn ? 'Attendance' : 'Absensi',
     chat: isEn ? 'Member Chats' : 'Chat Member',
+    requests: isEn ? 'Contact Requests' : 'Permintaan Calon Member',
   };
 
   return (
@@ -420,6 +431,8 @@ export default function OwnerPortal({ onBackHome }) {
             </section>
           </div>
         </div>
+      ) : activeTab === 'requests' ? (
+        <ContactRequestsPanel />
       ) : (
         <StaffWorkspace activeView={activeTab} />
       )}

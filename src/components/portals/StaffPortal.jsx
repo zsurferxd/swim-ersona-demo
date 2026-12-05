@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
+  Inbox,
   MapPin,
   MessageSquare,
   Phone,
@@ -20,6 +21,7 @@ import PortalShell from '../PortalShell';
 import ScheduleOverviewPanel from '../ScheduleOverviewPanel';
 import StatusBadge from '../StatusBadge';
 import SwimmerDetailPanel from '../SwimmerDetailPanel';
+import ContactRequestsPanel from './ContactRequestsPanel';
 
 export function StaffWorkspace({ activeView }) {
   const {
@@ -995,10 +997,10 @@ export function StaffWorkspace({ activeView }) {
 }
 
 export default function StaffPortal({ onBackHome }) {
-  const { isEn, swimmers, chatMessages } = useSwimApp();
+  const { isEn, swimmers, chatMessages, contactRequests } = useSwimApp();
   const { searchParams, setDashboardParams } = useAppHistory();
   const tabParam = searchParams.get('tab');
-  const activeTab = ['members', 'schedule', 'coaches', 'attendance', 'chat'].includes(tabParam)
+  const activeTab = ['members', 'schedule', 'coaches', 'attendance', 'chat', 'requests'].includes(tabParam)
     ? tabParam
     : 'members';
 
@@ -1047,6 +1049,13 @@ export default function StaffPortal({ onBackHome }) {
       icon: MessageSquare,
       badge: chatMessages.length,
     },
+    {
+      id: 'requests',
+      label: isEn ? 'Contact Requests' : 'Calon Member',
+      shortLabel: isEn ? 'Leads' : 'Minat',
+      icon: Inbox,
+      badge: contactRequests.filter((request) => request.status === 'new').length,
+    },
   ];
 
   const titles = {
@@ -1055,6 +1064,7 @@ export default function StaffPortal({ onBackHome }) {
     coaches: isEn ? 'Coach & Activity' : 'Coach & Aktivitas',
     attendance: isEn ? 'Attendance' : 'Absensi',
     chat: isEn ? 'Member Chats' : 'Chat Member',
+    requests: isEn ? 'Contact Requests' : 'Permintaan Calon Member',
   };
 
   return (
@@ -1065,7 +1075,7 @@ export default function StaffPortal({ onBackHome }) {
       pageTitle={titles[activeTab]}
       onBackHome={onBackHome}
     >
-      <StaffWorkspace activeView={activeTab} />
+      {activeTab === 'requests' ? <ContactRequestsPanel /> : <StaffWorkspace activeView={activeTab} />}
     </PortalShell>
   );
 }
