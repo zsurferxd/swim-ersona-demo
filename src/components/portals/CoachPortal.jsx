@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useSwimApp } from '../../context/SwimAppContext';
 import { useAppHistory } from '../../hooks/useAppHistory';
-import { getSwimmerStatus } from '../../data/swimSchoolData';
+import { formatMeetingProgress, getSwimmerStatus } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
 import StatusBadge from '../StatusBadge';
 
@@ -133,10 +133,9 @@ export default function CoachPortal({ onBackHome }) {
         </div>
 
         <div className="rounded-lg bg-[#F4F4F5] px-3 py-2 text-right">
-          <p className="text-xs text-[#52525B]">{isEn ? 'Remaining' : 'Sisa Sesi'}</p>
+          <p className="text-xs text-[#52525B]">{isEn ? 'Sessions Used' : 'Sesi Terpakai'}</p>
           <p className="font-mono text-2xl font-semibold text-[#09090B] tabular-nums">
-            {selectedSwimmer.remainingMeetings}
-            <span className="text-sm text-[#52525B]">/{selectedSwimmer.totalMeetings}</span>
+            {formatMeetingProgress(selectedSwimmer)}
           </p>
         </div>
       </div>
@@ -331,7 +330,7 @@ export default function CoachPortal({ onBackHome }) {
                             </p>
                           </div>
                           <span className="font-mono text-lg font-semibold text-[#09090B] tabular-nums">
-                            {swimmer.remainingMeetings}/{swimmer.totalMeetings}
+                            {formatMeetingProgress(swimmer)} {isEn ? 'used' : 'terpakai'}
                           </span>
                         </div>
 
@@ -457,7 +456,7 @@ export default function CoachPortal({ onBackHome }) {
 
                         <div className="flex shrink-0 items-center gap-3">
                           <span className="font-mono text-sm font-semibold text-[#09090B] tabular-nums">
-                            {swimmer.remainingMeetings}/{swimmer.totalMeetings}
+                            {formatMeetingProgress(swimmer)} {isEn ? 'used' : 'terpakai'}
                           </span>
                           <StatusBadge status={status} isEn={isEn} />
                         </div>

@@ -14,6 +14,7 @@ import { useAppHistory } from '../../hooks/useAppHistory';
 import {
   POOL_SCHEDULE_SLOTS,
   POOL_ZONES,
+  formatMeetingProgress,
   formatRupiah,
   getDaysRemaining,
   getSwimmerStatus,
@@ -458,8 +459,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
                           <p className="mt-0.5 text-xs font-medium text-[#52525B]">
                             {pkg.name} ·{' '}
                             <span className="font-mono font-semibold text-[#09090B]">
-                              {swimmer.remainingMeetings}/{swimmer.totalMeetings}{' '}
-                              {isEn ? 'sessions' : 'sesi'}
+                               {formatMeetingProgress(swimmer)} {isEn ? 'used' : 'terpakai'}
                             </span>{' '}
                             · {daysLeft >= 0 ? `${daysLeft}h` : 'Exp'}
                           </p>
@@ -551,8 +551,7 @@ export default function MemberPortal({ onBackHome, initialPackageId, onClearPend
                       <div className="mt-1 flex items-center justify-between text-xs text-[#52525B]">
                         <span>{pkg.name}</span>
                         <span className="font-mono font-semibold text-[#09090B]">
-                          {swimmer.remainingMeetings}/{swimmer.totalMeetings}{' '}
-                          {isEn ? 'left' : 'sisa'}
+                          {formatMeetingProgress(swimmer)} {isEn ? 'used' : 'terpakai'}
                         </span>
                       </div>
                     </button>

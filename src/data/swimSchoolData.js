@@ -712,6 +712,17 @@ export function formatRupiah(amount) {
   return `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
 }
 
+export function getMeetingProgress(swimmer) {
+  // Older saved records only have a package size and a remaining balance.
+  const limit = Math.max(swimmer.meetingLimit ?? swimmer.totalMeetings, swimmer.remainingMeetings);
+  return { used: limit - swimmer.remainingMeetings, limit };
+}
+
+export function formatMeetingProgress(swimmer) {
+  const { used, limit } = getMeetingProgress(swimmer);
+  return `${used}/${limit}`;
+}
+
 export function getSwimmerStatus(swimmer, referenceDate = '2026-12-01') {
   if (!swimmer) return 'Aktif';
   if (swimmer.remainingMeetings <= 0 || swimmer.expiresAt < referenceDate) {

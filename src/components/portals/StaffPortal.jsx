@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useSwimApp } from '../../context/SwimAppContext';
 import { useAppHistory } from '../../hooks/useAppHistory';
-import { getSwimmerStatus } from '../../data/swimSchoolData';
+import { formatMeetingProgress, getSwimmerStatus } from '../../data/swimSchoolData';
 import PortalShell from '../PortalShell';
 import ScheduleOverviewPanel from '../ScheduleOverviewPanel';
 import StatusBadge from '../StatusBadge';
@@ -204,7 +204,7 @@ export function StaffWorkspace({ activeView }) {
                   <div>
                     <p className="text-sm font-semibold text-[#09090B]">{s.name}</p>
                     <p className="font-mono text-xs font-semibold text-[#B45309] tabular-nums">
-                      {isEn ? `${s.remainingMeetings} left` : `Sisa ${s.remainingMeetings} sesi`}
+                      {formatMeetingProgress(s)} {isEn ? 'used' : 'terpakai'}
                     </p>
                   </div>
                   <button
@@ -360,8 +360,7 @@ export function StaffWorkspace({ activeView }) {
                         </div>
                         <div className="mt-3 flex items-center justify-between border-t border-zinc-200 pt-2.5">
                           <span className="font-mono text-xs font-semibold text-[#09090B] tabular-nums">
-                            {swimmer.remainingMeetings}/{swimmer.totalMeetings}{' '}
-                            {isEn ? 'sessions' : 'sesi'}
+                            {formatMeetingProgress(swimmer)} {isEn ? 'used' : 'terpakai'}
                           </span>
                           <button
                             type="button"
@@ -384,7 +383,7 @@ export function StaffWorkspace({ activeView }) {
                         <th className="py-3 pr-3">{isEn ? 'Code' : 'Kode'}</th>
                         <th className="py-3 pr-3">{isEn ? 'Swimmer' : 'Peserta'}</th>
                         <th className="py-3 pr-3">{isEn ? 'Coach & Slot' : 'Coach & Jadwal'}</th>
-                        <th className="py-3 pr-3">{isEn ? 'Sessions' : 'Pertemuan'}</th>
+                        <th className="py-3 pr-3">{isEn ? 'Sessions Used' : 'Pertemuan Terpakai'}</th>
                         <th className="py-3 pr-3">Expired</th>
                         <th className="py-3 pr-3">Status</th>
                         <th className="py-3 text-right">{isEn ? 'Action' : 'Aksi'}</th>
@@ -417,7 +416,7 @@ export function StaffWorkspace({ activeView }) {
                               </p>
                             </td>
                             <td className="py-3.5 pr-3 font-mono font-semibold text-[#09090B] tabular-nums">
-                              {swimmer.remainingMeetings}/{swimmer.totalMeetings}
+                              {formatMeetingProgress(swimmer)}
                             </td>
                             <td className="py-3.5 pr-3 font-mono text-xs text-[#52525B] tabular-nums">
                               {swimmer.expiresAt}
@@ -563,7 +562,7 @@ export function StaffWorkspace({ activeView }) {
                       <p className="mt-1 text-xs text-[#52525B]">
                         {s.scheduleDay} · <span className="font-mono">{s.scheduleTime}</span> ·{' '}
                         <span className="font-mono font-semibold text-[#09090B] tabular-nums">
-                          {s.remainingMeetings}/{s.totalMeetings} {isEn ? 'left' : 'sisa'}
+                          {formatMeetingProgress(s)} {isEn ? 'used' : 'terpakai'}
                         </span>
                       </p>
                     </div>
@@ -819,7 +818,7 @@ export function StaffWorkspace({ activeView }) {
               >
                 {swimmers.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} · {s.remainingMeetings}/{s.totalMeetings}
+                    {s.name} · {formatMeetingProgress(s)} {isEn ? 'used' : 'terpakai'}
                   </option>
                 ))}
               </select>

@@ -17,6 +17,7 @@ import {
   POOL_ZONES,
   formatRupiah,
   getDaysRemaining,
+  getMeetingProgress,
   getSwimmerStatus,
 } from '../data/swimSchoolData';
 import ScheduleDayPicker from './ScheduleDayPicker';
@@ -34,10 +35,7 @@ function formatShortDate(dateStr, isEn) {
   return `${day} ${m}`;
 }
 
-function buildSessionSlots(swimmer, swimmerLogs) {
-  const totalCards = Math.max(swimmer.totalMeetings, swimmer.remainingMeetings);
-  const usedCount = Math.max(0, totalCards - swimmer.remainingMeetings);
-
+function buildSessionSlots(swimmerLogs, { limit: totalCards, used: usedCount }) {
   const sortedLogs = swimmerLogs
     .slice()
     .sort((a, b) => {
@@ -87,7 +85,7 @@ function buildSessionSlots(swimmer, swimmerLogs) {
     });
   }
 
-  return { slots, usedCount, totalCards };
+  return slots;
 }
 
 export default function SwimmerDetailPanel({
@@ -132,17 +130,15 @@ export default function SwimmerDetailPanel({
   const daysLeft = getDaysRemaining(swimmer.expiresAt);
   const swimmerLogs = attendanceLogs.filter((l) => l.swimmerId === swimmer.id);
 
-  const { slots, usedCount, totalCards } = useMemo(
-    () => buildSessionSlots(swimmer, swimmerLogs),
-    [swimmer, swimmerLogs]
+  const { used, limit } = getMeetingProgress(swimmer);
+  const slots = useMemo(
+    () => buildSessionSlots(swimmerLogs, { used, limit }),
+    [swimmerLogs, used, limit]
   );
 
   const selectedSlot = slots.find((s) => s.number === selectedSessionNum) || null;
 
-  const ratioPct = Math.min(
-    100,
-    Math.max(0, Math.round((swimmer.remainingMeetings / Math.max(1, swimmer.totalMeetings)) * 100))
-  );
+  const ratioPct = Math.round((used / Math.max(1, limit)) * 100);
 
   const recorderLabel = `${currentUser?.displayName || 'Admin'} · ${
     currentUser?.role === 'owner' ? 'Owner' : 'Staf'
@@ -262,11 +258,10 @@ export default function SwimmerDetailPanel({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-zinc-200 bg-[#F4F4F5] p-4">
           <p className="text-xs font-semibold text-[#52525B]">
-            {isEn ? 'Remaining Sessions' : 'Sisa Pertemuan'}
+            {isEn ? 'Sessions Used' : 'Pertemuan Terpakai'}
           </p>
           <p className="mt-1.5 font-mono text-3xl font-semibold text-[#09090B] tabular-nums">
-            {swimmer.remainingMeetings}{' '}
-            <span className="text-base text-[#52525B]">/ {swimmer.totalMeetings}</span>
+            {used}<span className="text-base text-[#52525B]">/{limit}</span>
           </p>
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-zinc-200">
             <div
@@ -395,14 +390,8 @@ export default function SwimmerDetailPanel({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-semibold tabular-nums">
-                <span className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-[#09090B]">
-                  {usedCount} {isEn ? 'used' : 'terpakai'}
-                </span>
                 <span className="rounded-md border border-[#0F766E]/25 bg-[#F0FDFA] px-2.5 py-1 text-[#115E59]">
-                  {swimmer.remainingMeetings} {isEn ? 'left' : 'tersisa'}
-                </span>
-                <span className="rounded-md bg-[#121512] px-2.5 py-1 text-white">
-                  {totalCards} {isEn ? 'total' : 'total'}
+                  {used}/{limit} {isEn ? 'used' : 'terpakai'}
                 </span>
               </div>
             </div>

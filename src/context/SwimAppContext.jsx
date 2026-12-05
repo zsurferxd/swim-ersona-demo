@@ -9,6 +9,7 @@ import {
   INITIAL_LEDGER,
   DEMO_ACCOUNTS,
   addDaysToDate,
+  getMeetingProgress,
 } from '../data/swimSchoolData';
 import {
   CONTACT_REQUESTS_KEY,
@@ -240,6 +241,7 @@ export function SwimAppProvider({ children }) {
         s.id === swimmerId
           ? {
               ...s,
+              meetingLimit: getMeetingProgress(s).limit,
               remainingMeetings: consumesQuota
                 ? Math.max(0, s.remainingMeetings - 1)
                 : s.remainingMeetings,
@@ -255,14 +257,15 @@ export function SwimAppProvider({ children }) {
   const adjustSwimmerQuota = (swimmerId, delta) => {
     setState((prev) => ({
       ...prev,
-      swimmers: prev.swimmers.map((s) =>
-        s.id === swimmerId
-          ? {
-              ...s,
-              remainingMeetings: Math.max(0, Math.min(s.totalMeetings + 10, s.remainingMeetings + delta)),
-            }
-          : s
-      ),
+      swimmers: prev.swimmers.map((s) => {
+        if (s.id !== swimmerId) return s;
+        const remainingMeetings = Math.max(0, Math.min(s.totalMeetings + 10, s.remainingMeetings + delta));
+        return {
+          ...s,
+          meetingLimit: Math.max(getMeetingProgress(s).limit, remainingMeetings),
+          remainingMeetings,
+        };
+      }),
     }));
   };
 
@@ -290,6 +293,7 @@ export function SwimAppProvider({ children }) {
               ...s,
               packageId: pkg.id,
               totalMeetings: pkg.totalMeetings,
+              meetingLimit: s.remainingMeetings + pkg.totalMeetings,
               remainingMeetings: s.remainingMeetings + pkg.totalMeetings,
               expiresAt: newExpiry,
               paymentStatus: pkg.monthlyWindow ? 'Lunas Des' : 'Lunas',
